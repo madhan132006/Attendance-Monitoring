@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard – LearnTrack</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <style>
+    * { font-family: 'Outfit', sans-serif; }
+    :root { --p: #14b8a6; --s: #6366f1; --a: #8b5cf6; --bg: #030712; --card: rgba(17, 24, 39, 0.4); }
+    body { background-color: var(--bg); background-image: radial-gradient(circle at 50% -20%, #1e1b4b 0%, transparent 60%); color: #f1f5f9; min-height: 100vh; }
+    .sidebar { background: rgba(3, 7, 18, 0.4); backdrop-filter: blur(25px); border-right: 1px solid rgba(255,255,255,0.05); }
+    .card { background: var(--card); backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.06); border-radius: 24px; transition: all 0.5s cubic-bezier(0.19, 1, 0.22, 1); }
+    .card:hover { transform: translateY(-8px) scale(1.005); border-color: rgba(20, 184, 166, 0.3); box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.5), 0 0 40px -10px rgba(20, 184, 166, 0.1); }
+    .nav-item { display:flex; align-items:center; gap:12px; padding:12px 18px; border-radius:14px; font-weight:700; font-size:13px; color:#64748b; transition:all 0.3s; cursor:pointer; text-transform: uppercase; letter-spacing: 0.05em; }
+    .nav-item:hover { background:rgba(255,255,255,0.03); color:#f1f5f9; }
+    .nav-item.active { background: linear-gradient(135deg, rgba(20, 184, 166, 0.1), rgba(99, 102, 241, 0.1)); color: #14b8a6; border-left: 3px solid #14b8a6; box-shadow: inset 10px 0 20px -10px rgba(20, 184, 166, 0.2); }
+    .nav-item .icon { width:18px; text-align:center; flex-shrink:0; transition: transform 0.3s; }
+    .nav-item.active .icon { transform: scale(1.2); }
+    .bp { background:rgba(16,185,129,0.12); color:#34d399; border:1px solid rgba(16,185,129,0.2); font-weight: 800; border-radius: 8px; padding: 2px 10px; }
+    .ba { background:rgba(239,68,68,0.12); color:#f87171; border:1px solid rgba(239,68,68,0.2); font-weight: 800; border-radius: 8px; padding: 2px 10px; }
+    .table-row:hover { background:rgba(255,255,255,0.02); }
+    .slot-empty { border: 1px dashed rgba(255,255,255,0.1); cursor: pointer; transition: all 0.2s; }
+    .slot-empty:hover { border-color: #14b8a6; background: rgba(20,184,166,0.05); }
+    .slot-card { background: #ffffff !important; border-radius: 12px; padding: 10px; cursor: pointer; transition: all 0.3s; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+    .slot-card:hover { transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgba(0,0,0,0.2); }
+    .slot-subject { font-weight: 900; font-size: 11px; color: #0f172a !important; text-transform: uppercase; line-height: 1.2; margin: 0; }
+    .slot-faculty { font-weight: 700; font-size: 10px; color: #14b8a6 !important; margin-top: 4px !important; margin-bottom: 0; }
+    .slot-time { font-size: 9px; color: #64748b !important; margin-top: 4px !important; background: #f1f5f9; padding: 2px 6px; border-radius: 4px; display: inline-block; }
+
+    /* HIGH-CONTRAST FORM OVERRIDES */
+    .swal2-input, .swal2-select, .swal2-textarea { 
+      background: #ffffff !important; 
+      color: #000000 !important; 
+      border: 2px solid #e2e8f0 !important;
+      border-radius: 12px !important;
+      font-weight: 700 !important;
+      font-size: 14px !important;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.05) !important;
+    }
+    .swal2-input:focus, .swal2-select:focus { 
+      border-color: #14b8a6 !important; 
+      box-shadow: 0 0 0 4px rgba(20, 184, 166, 0.1) !important; 
+    }
+    .swal2-label { color: #64748b !important; font-weight: 800 !important; text-transform: uppercase; font-size: 10px !important; margin-left: 12px !important; margin-bottom: 4px !important; }
+
+    /* MODAL TWO-COLUMN LAYOUT */
+    .form-row { display: flex; align-items: center; gap: 16px; margin-bottom: 12px; }
+    .form-label { width: 140px; color: #94a3b8; font-weight: 800; text-transform: uppercase; font-size: 10px; flex-shrink: 0; text-align: right; }
+    .form-field { flex: 1; }
+    .swal2-input, .swal2-select { margin: 0 !important; width: 100% !important; height: 42px !important; }
+    .swal2-html-container { padding: 20px 10px !important; }
+
+    ::-webkit-scrollbar { width:4px; } ::-webkit-scrollbar-track { background:transparent; } ::-webkit-scrollbar-thumb { background:#1e293b; border-radius:4px; }
+  </style>
+</head>
+<body class="flex h-screen overflow-hidden">
+
+<!-- SIDEBAR -->
+<aside class="sidebar w-64 flex flex-col flex-shrink-0">
+  <div class="p-5 border-b border-white/5">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 bg-gradient-to-br from-teal-400 to-cyan-500 rounded-xl flex items-center justify-center text-white flex-shrink-0">
+        <i class="fa-solid fa-graduation-cap text-sm"></i>
+      </div>
+      <div><p class="font-black text-white text-base leading-none">LearnTrack</p><p class="text-teal-400 text-[11px] font-bold mt-0.5 uppercase tracking-widest">Admin</p></div>
+    </div>
+  </div>
+
+  <div class="px-4 py-3 border-b border-white/5">
+    <div class="bg-white/[0.04] rounded-xl p-3 flex items-center gap-3">
+      <div class="w-9 h-9 bg-gradient-to-br from-teal-500 to-emerald-600 rounded-lg flex items-center justify-center font-black text-sm flex-shrink-0" id="adminAvatar">A</div>
+      <div class="min-w-0"><p class="text-white font-bold text-sm truncate" id="adminName">Admin</p><p class="text-slate-500 text-xs">Super Administrator</p></div>
+    </div>
+  </div>
+
+  <nav class="flex-1 p-3 space-y-0.5 overflow-y-auto">
+    <p class="text-[10px] text-slate-600 font-black uppercase tracking-widest px-4 pt-3 pb-2">Main</p>
+    <div class="nav-item active" onclick="showTab('overview',this)"><i class="fa-solid fa-chart-line icon"></i>Overview</div>
+    <div class="nav-item" onclick="showTab('students',this)"><i class="fa-solid fa-user-graduate icon"></i>Students</div>
+    <div class="nav-item" onclick="showTab('faculty',this)"><i class="fa-solid fa-chalkboard-user icon"></i>Faculty</div>
+    <div class="nav-item" onclick="showTab('departments',this)"><i class="fa-solid fa-building-columns icon"></i>Departments</div>
+    <div class="nav-item" onclick="showTab('subjects',this)"><i class="fa-solid fa-book-open icon"></i>Subjects</div>
+    <div class="nav-item" onclick="showTab('timetable',this)"><i class="fa-solid fa-calendar-days icon"></i>Timetable</div>
+    <p class="text-[10px] text-slate-600 font-black uppercase tracking-widest px-4 pt-4 pb-2">Reports</p>
+    <div class="nav-item" onclick="showTab('attendance',this)"><i class="fa-solid fa-calendar-check icon"></i>Attendance Records</div>
+    <div class="nav-item" onclick="showTab('analytics',this)"><i class="fa-solid fa-chart-pie icon"></i>Analytics</div>
+    <div class="nav-item" onclick="showTab('low',this)"><i class="fa-solid fa-triangle-exclamation icon"></i>Low Attendance</div>
+    <div class="nav-item" onclick="showTab('reports',this)"><i class="fa-solid fa-file-export icon"></i>Export Reports</div>
+  </nav>
+
+  <div class="p-3 border-t border-white/5">
+    <div class="nav-item text-red-500 hover:!bg-red-500/10 hover:!text-red-400" onclick="logout()">
+      <i class="fa-solid fa-right-from-bracket icon"></i>Logout
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="flex-1 flex flex-col overflow-hidden">
+  <!-- TOP BAR -->
+  <header class="bg-[#0a0f1e]/80 backdrop-blur border-b border-white/5 px-8 py-4 flex justify-between items-center flex-shrink-0">
+    <div>
+      <h1 class="text-lg font-black text-white" id="pageTitle">Dashboard Overview</h1>
+      <p class="text-slate-500 text-xs mt-0.5" id="pageDate"></p>
+    </div>
+    <div class="flex items-center gap-3">
+      <span class="flex items-center gap-2 text-xs text-emerald-400 font-bold bg-emerald-500/10 border border-emerald-500/20 px-3 py-1.5 rounded-full">
+        <span class="w-1.5 h-1.5 bg-emerald-400 rounded-full animate-pulse"></span> System Live
+      </span>
+    </div>
+  </header>
+
+  <!-- CONTENT -->
+  <div class="flex-1 overflow-auto p-8">
+
+    <!-- OVERVIEW TAB -->
+    <div id="tab-overview">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+        <div class="card card-hover p-6 cursor-pointer" onclick="showTab('students',document.querySelectorAll('.nav-item')[1])">
+          <div class="flex items-center justify-between mb-4">
+            <div class="w-11 h-11 bg-teal-500/10 rounded-xl flex items-center justify-center text-teal-400 text-lg"><i class="fa-solid fa-user-graduate"></i></div>
+            <i class="fa-solid fa-arrow-up-right-from-square text-slate-700 text-xs"></i>
+          </div>
+          <p class="text-3xl font-black text-white mb-1" id="s-students">--</p>
+          <p class="text-slate-500 text-sm font-semibold">Total Students</p>
+        </div>
+        <div class="card card-hover p-6 cursor-pointer" onclick="showTab('faculty',document.querySelectorAll('.nav-item')[2])">
+          <div class="flex items-center justify-between mb-4">
+            <div class="w-11 h-11 bg-indigo-500/10 rounded-xl flex items-center justify-center text-indigo-400 text-lg"><i class="fa-solid fa-chalkboard-user"></i></div>
+            <i class="fa-solid fa-arrow-up-right-from-square text-slate-700 text-xs"></i>
+          </div>
+          <p class="text-3xl font-black text-white mb-1" id="s-faculty">--</p>
+          <p class="text-slate-500 text-sm font-semibold">Faculty Members</p>
+        </div>
+        <div class="card card-hover p-6 cursor-pointer" onclick="showTab('departments',document.querySelectorAll('.nav-item')[3])">
+          <div class="flex items-center justify-between mb-4">
+            <div class="w-11 h-11 bg-purple-500/10 rounded-xl flex items-center justify-center text-purple-400 text-lg"><i class="fa-solid fa-building-columns"></i></div>
+            <i class="fa-solid fa-arrow-up-right-from-square text-slate-700 text-xs"></i>
+          </div>
+          <p class="text-3xl font-black text-white mb-1" id="s-departments">--</p>
+          <p class="text-slate-500 text-sm font-semibold">Departments</p>
+        </div>
+        <div class="card card-hover p-6">
+          <div class="flex items-center justify-between mb-4">
+            <div class="w-11 h-11 bg-emerald-500/10 rounded-xl flex items-center justify-center text-emerald-400 text-lg"><i class="fa-solid fa-percent"></i></div>
+            <span class="text-[10px] font-black text-emerald-400 bg-emerald-500/10 px-2 py-1 rounded-lg">Overall</span>
+          </div>
+          <p class="text-3xl font-black text-emerald-400 mb-1" id="s-pct">--%</p>
+          <p class="text-slate-500 text-sm font-semibold">Avg. Attendance</p>
+        </div>
+      </div>
+
+      <div class="grid lg:grid-cols-2 gap-6 mb-6">
+        <div class="card p-6">
+          <h3 class="font-black text-white mb-5 flex items-center gap-2 text-sm"><i class="fa-solid fa-chart-bar text-teal-400"></i> Department-wise Attendance</h3>
+          <div class="h-64"><canvas id="deptChart"></canvas></div>
+        </div>
+        <div class="card p-6">
+          <h3 class="font-black text-white mb-5 flex items-center gap-2 text-sm"><i class="fa-solid fa-chart-line text-purple-400"></i> Monthly Trend</h3>
+          <div class="h-64"><canvas id="monthChart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="card p-5 flex items-center gap-4 border-red-500/20 bg-red-500/5 cursor-pointer" onclick="showTab('low',null)">
+        <div class="w-10 h-10 bg-red-500/15 rounded-xl flex items-center justify-center text-red-400 flex-shrink-0"><i class="fa-solid fa-triangle-exclamation"></i></div>
+        <div class="flex-1"><p class="font-black text-red-300 text-sm">Low Attendance Alert</p><p class="text-slate-500 text-xs mt-0.5">Some students are below 75% threshold. Click to view details.</p></div>
+        <i class="fa-solid fa-chevron-right text-slate-600 text-sm"></i>
+      </div>
+    </div>
+
+    <!-- STUDENTS TAB -->
+    <div id="tab-students" class="hidden">
+      <div class="flex justify-between items-center mb-6">
+        <h2 class="text-xl font-black">Manage Students</h2>
+        <button onclick="openModal('addStudent')" class="flex items-center gap-2 px-5 py-2.5 bg-teal-500 text-gray-900 font-black rounded-xl text-sm hover:-translate-y-0.5 transition-transform">
+          <i class="fa-solid fa-plus"></i> Add Student
+        </button>
+      </div>
+      <div class="card overflow-hidden">
+        <div class="p-4 border-b border-white/5 flex gap-3">
+          <div class="relative flex-1">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-600 text-sm"></i>
+            <input id="stuSearch" type="text" placeholder="Search students..." class="w-full pl-9 pr-4 py-2.5 bg-white/5 border border-white/10 rounded-xl text-sm text-white placeholder-slate-600 outline-none focus:border-teal-500/50 transition-all">
+          </div>
+          <select id="stuDeptFilter" class="bg-white/5 border border-white/10 text-slate-400 text-sm rounded-xl px-3 py-2 outline-none focus:border-teal-500/50">
+            <option value="">All Departments</option>
+          </select>
+        </div>
+        <table class="w-full text-sm">
+          <thead><tr class="border-b border-white/5 text-slate-600 text-[11px] uppercase tracking-wider font-black">
+            <th class="p-4 text-left">Student</th>
+            <th class="p-4 text-left">Reg. No</th>
+            <th class="p-4 text-left">Department</th>
+            <th class="p-4 text-center">Year / Sec</th>
+            <th class="p-4 text-center">Actions</th>
+          </tr></thead>
+          <tbody id="studentTable" class="divide-y divide-white/[0.035]"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- FACULTY TAB -->
+    <div id="tab-faculty" class="hidden">
+      <div class="flex justify-between items-center mb-6">
+        <h2 class="text-xl font-black">Manage Faculty</h2>
+        <button onclick="openModal('addFaculty')" class="flex items-center gap-2 px-5 py-2.5 bg-indigo-500 text-white font-black rounded-xl text-sm hover:-translate-y-0.5 transition-transform">
+          <i class="fa-solid fa-plus"></i> Add Faculty
+        </button>
+      </div>
+      <div class="card overflow-hidden">
+        <table class="w-full text-sm">
+          <thead><tr class="border-b border-white/5 text-slate-600 text-[11px] uppercase tracking-wider font-black">
+            <th class="p-4 text-left">Faculty</th>
+            <th class="p-4 text-left">Email</th>
+            <th class="p-4 text-left">Mobile</th>
+            <th class="p-4 text-left">Department</th>
+            <th class="p-4 text-center">Actions</th>
+          </tr></thead>
+          <tbody id="facultyTable" class="divide-y divide-white/[0.035]"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- DEPARTMENTS TAB -->
+    <div id="tab-departments" class="hidden">
+      <div class="flex justify-between items-center mb-6">
+        <h2 class="text-xl font-black">Manage Departments</h2>
+        <button onclick="openModal('addDept')" class="flex items-center gap-2 px-5 py-2.5 bg-purple-500 text-white font-black rounded-xl text-sm hover:-translate-y-0.5 transition-transform">
+          <i class="fa-solid fa-plus"></i> Add Department
+        </button>
+      </div>
+      <div id="deptCards" class="grid grid-cols-2 md:grid-cols-4 gap-5"></div>
+    </div>
+
+    <!-- SUBJECTS TAB -->
+    <div id="tab-subjects" class="hidden">
+      <div class="flex justify-between items-center mb-6">
+        <h2 class="text-xl font-black">Manage Subjects</h2>
+        <button onclick="openModal('addSubject')" class="flex items-center gap-2 px-5 py-2.5 bg-orange-500 text-white font-black rounded-xl text-sm hover:-translate-y-0.5 transition-transform">
+          <i class="fa-solid fa-plus"></i> Add Subject
+        </button>
+      </div>
+      <div class="card overflow-hidden">
+        <table class="w-full text-sm">
+          <thead><tr class="border-b border-white/5 text-slate-600 text-[11px] uppercase tracking-wider font-black">
+            <th class="p-4 text-left">Code</th>
+            <th class="p-4 text-left">Subject Name</th>
+            <th class="p-4 text-left">Department</th>
+            <th class="p-4 text-left">Assigned Faculty</th>
+            <th class="p-4 text-center">Actions</th>
+          </tr></thead>
+          <tbody id="subjectTable" class="divide-y divide-white/[0.035]"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TIMETABLE TAB -->
+    <div id="tab-timetable" class="hidden">
+      <div class="flex justify-between items-center mb-6">
+        <div>
+          <h2 class="text-xl font-black">Timetable Designer</h2>
+          <p class="text-slate-500 text-xs mt-1">Select group and click slots to assign subjects.</p>
+        </div>
+        <div class="flex gap-3">
+          <select id="ttDept" class="bg-white/5 border border-white/10 text-slate-300 text-sm rounded-xl px-3 py-2 outline-none focus:border-teal-500/50" onchange="loadTimetable()">
+            <option value="">Select Dept</option>
+          </select>
+          <select id="ttYear" class="bg-white/5 border border-white/10 text-slate-300 text-sm rounded-xl px-3 py-2 outline-none" onchange="loadTimetable()">
+            <option value="1">Year 1</option><option value="2" selected>Year 2</option><option value="3">Year 3</option><option value="4">Year 4</option>
+          </select>
+          <select id="ttSection" class="bg-white/5 border border-white/10 text-slate-300 text-sm rounded-xl px-3 py-2 outline-none" onchange="loadTimetable()">
+            <option value="A">Section A</option><option value="B">Section B</option><option value="C">Section C</option>
+          </select>
+        </div>
+      </div>
+      <div id="timetableGrid" class="card overflow-hidden">
+        <div class="p-12 text-center text-slate-600 font-semibold">Select a department above to start designing.</div>
+      </div>
+    </div>
+
+    <!-- ATTENDANCE TAB -->
+    <div id="tab-attendance" class="hidden">
+      <div class="flex justify-between items-center mb-6">
+        <h2 class="text-xl font-black">Attendance Records</h2>
+        <div class="flex gap-3">
+          <input type="date" id="attDate" class="bg-white/5 border border-white/10 text-slate-300 text-sm rounded-xl px-3 py-2 outline-none">
+          <button onclick="loadAttendance()" class="px-4 py-2 bg-teal-500 text-gray-900 font-black rounded-xl text-sm">Filter</button>
+        </div>
+      </div>
+      <div class="card overflow-hidden">
+        <table class="w-full text-sm">
+          <thead><tr class="border-b border-white/5 text-slate-600 text-[11px] uppercase tracking-wider font-black">
+            <th class="p-4 text-left">Student</th>
+            <th class="p-4 text-left">Subject</th>
+            <th class="p-4 text-left">Faculty</th>
+            <th class="p-4 text-left">Date</th>
+            <th class="p-4 text-center">Hr</th>
+            <th class="p-4 text-center">Status</th>
+          </tr></thead>
+          <tbody id="attendanceTable" class="divide-y divide-white/[0.035]"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ANALYTICS TAB -->
+    <div id="tab-analytics" class="hidden">
+      <!-- Header Pulse -->
+      <div class="flex items-center justify-between mb-8">
+        <div><h2 class="text-2xl font-black text-white">Institutional Intelligence</h2><p class="text-slate-500 text-xs mt-1 uppercase tracking-widest font-bold">Comprehensive Attendance Analysis</p></div>
+        <div class="flex gap-2"><div class="px-4 py-2 bg-white/5 border border-white/10 rounded-xl text-teal-400 text-xs font-black"><i class="fa-solid fa-bolt mr-2"></i>Live Sync Active</div></div>
+      </div>
+
+      <!-- Smart Insights Row -->
+      <div id="smartInsights" class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-8"></div>
+
+      <!-- 2-Day Pulsar Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+        <div class="card p-6 bg-gradient-to-br from-indigo-500/10 to-transparent border border-indigo-500/20">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-xs font-black text-indigo-300 uppercase tracking-widest">Yesterday's Institutional Pulse</h3>
+            <span class="text-[10px] bg-indigo-500/10 px-2 py-1 rounded">24H Hist</span>
+          </div>
+          <div class="flex items-baseline gap-2"><p id="p-yesterday" class="text-3xl font-black text-white">--%</p><p class="text-slate-500 text-xs font-bold uppercase">Consistency</p></div>
+          <p class="text-[10px] text-slate-600 font-bold mt-2 uppercase tracking-tighter">Campus-wide Benchmark</p>
+        </div>
+        <div class="card p-6 bg-gradient-to-br from-emerald-500/10 to-transparent border border-emerald-500/20 relative overflow-hidden group">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-xs font-black text-emerald-300 uppercase tracking-widest">Today's Real-time Momentum</h3>
+            <div id="m-indicator" class="w-8 h-8 rounded-lg flex items-center justify-center text-xs">--</div>
+          </div>
+          <div class="flex items-baseline gap-2"><p id="p-momentum-today" class="text-3xl font-black text-white">--%</p><p id="p-m-delta" class="text-xs font-black">--</p></div>
+          <div class="h-1.5 w-full bg-slate-800 rounded-full mt-4 overflow-hidden"><div id="p-m-bar" class="h-full bg-emerald-500" style="width:0%"></div></div>
+        </div>
+      </div>
+
+      <!-- Main Visualizations (now only showing 7-day trend as secondary) -->
+
+      <!-- Main Visualizations -->
+      <div class="grid lg:grid-cols-3 gap-6 mb-6">
+        <div class="card p-6 lg:col-span-2 relative overflow-hidden group">
+          <div class="absolute -right-10 -top-10 w-40 h-40 bg-teal-500/5 rounded-full blur-3xl group-hover:bg-teal-500/10 transition-colors"></div>
+          <h3 class="font-black text-sm text-white mb-6 flex items-center gap-2"><i class="fa-solid fa-chart-line text-teal-400"></i> Attendance Velocity (Last 7 Days)</h3>
+          <div class="h-64"><canvas id="analyticsTrend"></canvas></div>
+        </div>
+        <div class="card p-6 flex flex-col">
+          <h3 class="font-black text-sm text-white mb-6 flex items-center gap-2"><i class="fa-solid fa-chart-pie text-purple-400"></i> Composition</h3>
+          <div class="flex-1 min-h-0"><canvas id="analyticsPie"></canvas></div>
+          <div class="mt-4 pt-4 border-t border-white/5 flex justify-around text-center">
+            <div><p class="text-slate-500 text-[10px] font-bold uppercase">Presence</p><p id="p-presence" class="text-lg font-black text-teal-400">--%</p></div>
+            <div class="w-px h-8 bg-white/5"></div>
+            <div><p class="text-slate-500 text-[10px] font-bold uppercase">Absence</p><p id="p-absence" class="text-lg font-black text-red-400">--%</p></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card p-6">
+        <h3 class="font-black text-sm text-white mb-6 flex items-center gap-2"><i class="fa-solid fa-chart-column text-indigo-400"></i> Department-wise Standing</h3>
+        <div class="h-72"><canvas id="analyticsBar"></canvas></div>
+      </div>
+
+      <!-- NEW: Daily Status Feed -->
+      <div class="mt-8">
+        <div class="flex items-center justify-between mb-6">
+          <h3 class="font-black text-sm text-white flex items-center gap-2"><i class="fa-solid fa-clock-rotate-left text-teal-400"></i> Daily Presence & Absence Feed</h3>
+          <span class="text-[10px] font-black text-slate-500 uppercase">Latest 50 Sessions</span>
+        </div>
+        <div class="card overflow-hidden">
+          <table class="w-full text-sm">
+            <thead><tr class="border-b border-white/5 text-slate-600 text-[11px] uppercase tracking-wider font-black">
+              <th class="p-4 text-left">Student</th><th class="p-4 text-left">Subject</th><th class="p-4 text-center">Status</th><th class="p-4 text-right">Time</th>
+            </tr></thead>
+            <tbody id="dailyFeed" class="divide-y divide-white/[.02]">
+              <tr><td colspan="4" class="p-10 text-center text-slate-600">Loading daily status feed...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- LOW ATTENDANCE TAB -->
+    <div id="tab-low" class="hidden">
+      <div class="flex justify-between items-center mb-6">
+        <h2 class="text-xl font-black">Low Attendance Students <span class="text-red-400 text-base">(Below 75%)</span></h2>
+      </div>
+      <div class="card overflow-hidden">
+        <table class="w-full text-sm">
+          <thead><tr class="border-b border-white/5 text-slate-600 text-[11px] uppercase tracking-wider font-black">
+            <th class="p-4 text-left">Student</th>
+            <th class="p-4 text-left">Dept</th>
+            <th class="p-4 text-left">Email</th>
+            <th class="p-4 text-center">Present</th>
+            <th class="p-4 text-center">Total</th>
+            <th class="p-4 text-center">Attendance</th>
+          </tr></thead>
+          <tbody id="lowTable" class="divide-y divide-white/[0.035]"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- REPORTS TAB -->
+    <div id="tab-reports" class="hidden">
+      <h2 class="text-xl font-black mb-6">Export Reports</h2>
+      <div class="grid md:grid-cols-2 gap-6 max-w-2xl">
+        <div class="card p-8 text-center space-y-5 hover:border-emerald-500/30 transition-colors cursor-pointer group">
+          <div class="w-16 h-16 bg-emerald-500/10 rounded-2xl flex items-center justify-center text-emerald-400 text-3xl mx-auto group-hover:scale-110 transition-transform">
+            <i class="fa-solid fa-file-excel"></i>
+          </div>
+          <div><h3 class="text-lg font-black text-white">Excel Report</h3><p class="text-slate-500 text-sm mt-1">Full attendance data in .xlsx format with color coding.</p></div>
+          <button onclick="downloadFile('/api/reports/excel', 'attendance_report.xlsx')" class="inline-flex items-center gap-2 px-6 py-3 bg-emerald-500 text-gray-900 font-black rounded-xl text-sm hover:-translate-y-0.5 transition-transform">
+            <i class="fa-solid fa-download"></i> Download Excel
+          </button>
+        </div>
+        <div class="card p-8 text-center space-y-5 hover:border-red-500/30 transition-colors cursor-pointer group">
+          <div class="w-16 h-16 bg-red-500/10 rounded-2xl flex items-center justify-center text-red-400 text-3xl mx-auto group-hover:scale-110 transition-transform">
+            <i class="fa-solid fa-file-pdf"></i>
+          </div>
+          <div><h3 class="text-lg font-black text-white">PDF Report</h3><p class="text-slate-500 text-sm mt-1">Formatted attendance document with summary stats.</p></div>
+          <button onclick="downloadFile('/api/reports/pdf', 'attendance_report.pdf')" class="inline-flex items-center gap-2 px-6 py-3 bg-red-500 text-white font-black rounded-xl text-sm hover:-translate-y-0.5 transition-transform">
+            <i class="fa-solid fa-download"></i> Download PDF
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<script src="app.js?v=2.1"></script>
+<script>
+const user = JSON.parse(localStorage.getItem('user')||'null');
+console.log('Auth check:', user);
+if (!user || user.role.toLowerCase() !== 'admin') {
+  console.warn('Redirecting to home: Invalid user/role');
+  window.location.replace(PAGE_BASE + 'index.html');
+}
+document.getElementById('adminName').textContent = user?.name || 'Admin';
+document.getElementById('adminAvatar').textContent = (user?.name||'A').charAt(0).toUpperCase();
+document.getElementById('pageDate').textContent = new Date().toLocaleDateString('en-IN',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+
+const TABS = ['overview','students','faculty','departments','subjects','timetable','attendance','analytics','low','reports'];
+
+function showTab(name, el) {
+  TABS.forEach(t => document.getElementById('tab-'+t)?.classList.add('hidden'));
+  document.getElementById('tab-'+name)?.classList.remove('hidden');
+  document.querySelectorAll('.nav-item').forEach(l => l.classList.remove('active'));
+  if (el) el.classList.add('active');
+  const labels = {overview:'Dashboard Overview',students:'Manage Students',faculty:'Manage Faculty',departments:'Departments',subjects:'Subjects',timetable:'Timetable',attendance:'Attendance Records',analytics:'Analytics',low:'Low Attendance',reports:'Export Reports'};
+  document.getElementById('pageTitle').textContent = labels[name]||name;
+  if (name==='students') loadStudents();
+  if (name==='faculty') loadFaculty();
+  if (name==='departments') loadDepartments();
+  if (name==='subjects') loadSubjects();
+  if (name==='attendance') loadAttendance();
+  if (name==='analytics') loadAnalytics();
+  if (name==='low') loadLow();
+}
+
+function fmt(n) { return n?.toLocaleString() || '--'; }
+function avatar(name, color='teal') { return `<div class="w-8 h-8 bg-${color}-500/15 rounded-lg flex items-center justify-center text-${color}-400 font-black text-sm flex-shrink-0">${(name||'?').charAt(0)}</div>`; }
+function badge(status) { return `<span class="text-[11px] px-2.5 py-1 rounded-full font-black ${status==='Present'?'badge-present':'badge-absent'}">${status}</span>`; }
+function emptyRow(cols,msg) { return `<tr><td colspan="${cols}" class="p-10 text-center text-slate-600 font-semibold">${msg}</td></tr>`; }
+
+// OVERVIEW
+fetchAPI('/api/analytics/overview').then(d => {
+  document.getElementById('s-students').textContent = fmt(d.stats.students);
+  document.getElementById('s-faculty').textContent = fmt(d.stats.faculty);
+  document.getElementById('s-departments').textContent = fmt(d.stats.departments);
+  document.getElementById('s-pct').textContent = (d.stats.overallPct||0)+'%';
+});
+
+// CHARTS
+const chartOpts = (max) => ({responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#64748b',usePointStyle:true,boxWidth:8,font:{size:11}}}},scales:{x:{grid:{display:false},border:{display:false},ticks:{color:'#475569',font:{size:11}}},y:{max,grid:{color:'rgba(255,255,255,0.04)',borderDash:[4,4]},border:{display:false},ticks:{color:'#475569',font:{size:11}}}}});
+
+fetchAPI('/api/analytics/department').then(data => {
+  new Chart(document.getElementById('deptChart').getContext('2d'),{
+    type:'bar',
+    data: {
+      labels: data.map(d=>d.name),
+      datasets: [
+        {
+          label: 'Attendance %',
+          data: data.map(d=>d.pct),
+          backgroundColor: 'rgba(20, 184, 166, 0.7)',
+          borderRadius: 8,
+          borderSkipped: false
+        }
+      ]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { max: 100, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#64748b', font: { size: 10, weight: 'bold' } } },
+        y: { grid: { display: false }, ticks: { color: '#f1f5f9', font: { size: 10, weight: 'bold' } } }
+      }
+    }
+  });
+});
+
+new Chart(document.getElementById('monthChart').getContext('2d'),{type:'line',data:{labels:['Aug','Sep','Oct','Nov','Dec','Jan'],datasets:[{label:'Avg %',data:[84,81,88,79,85,87],borderColor:'#8b5cf6',borderWidth:2.5,tension:0.4,pointBackgroundColor:'#0a0f1e',pointBorderColor:'#8b5cf6',pointBorderWidth:2,pointRadius:4,fill:true,backgroundColor:'rgba(139,92,246,0.05)'}]},options:chartOpts(100)});
+
+// STUDENTS
+async function loadStudents() {
+  const [students, depts] = await Promise.all([fetchAPI('/api/students'), fetchAPI('/api/departments')]);
+  const sel = document.getElementById('stuDeptFilter');
+  sel.innerHTML = '<option value="">All Departments</option>' + depts.map(d=>`<option value="${d.department_id}">${d.department_name}</option>`).join('');
+  renderStudentTable(students);
+  document.getElementById('stuSearch').oninput = () => {
+    const q = document.getElementById('stuSearch').value.toLowerCase();
+    renderStudentTable(students.filter(s => s.name.toLowerCase().includes(q) || (s.register_number||'').toLowerCase().includes(q)));
+  };
+}
+function renderStudentTable(students) {
+  document.getElementById('studentTable').innerHTML = students.length===0 ? emptyRow(5,'No students found.') : students.map(s=>`
+    <tr class="table-row transition-colors">
+      <td class="p-4"><div class="flex items-center gap-3">${avatar(s.name,'teal')}<div><p class="font-bold text-white text-sm">${s.name}</p><p class="text-slate-500 text-xs">${s.email}</p></div></div></td>
+      <td class="p-4 text-slate-400 font-mono text-xs">${s.register_number||'--'}</td>
+      <td class="p-4"><span class="text-xs px-2.5 py-1.5 bg-teal-500/10 text-teal-400 rounded-lg font-semibold">${s.Department?.department_name||'--'}</span></td>
+      <td class="p-4 text-center text-slate-400 text-sm">Y${s.year} / ${s.section}</td>
+      <td class="p-4 text-center">
+        <button onclick="deleteItem('/api/students/${s.student_id}', loadStudents)" class="text-xs px-3 py-1.5 bg-red-500/10 text-red-400 rounded-lg font-bold hover:bg-red-500/20 transition-colors border border-red-500/20">Delete</button>
+      </td>
+    </tr>`).join('');
+}
+
+// FACULTY
+async function loadFaculty() {
+  const faculty = await fetchAPI('/api/faculty');
+  document.getElementById('facultyTable').innerHTML = faculty.length===0 ? emptyRow(5,'No faculty found.') : faculty.map(f=>`
+    <tr class="table-row transition-colors">
+      <td class="p-4"><div class="flex items-center gap-3">${avatar(f.name,'indigo')}<p class="font-bold text-white text-sm">${f.name}</p></div></td>
+      <td class="p-4 text-slate-400 text-sm">${f.email}</td>
+      <td class="p-4 text-slate-400 text-sm">${f.mobile_number||'--'}</td>
+      <td class="p-4"><span class="text-xs px-2.5 py-1.5 bg-indigo-500/10 text-indigo-400 rounded-lg font-semibold">${f.Department?.department_name||'--'}</span></td>
+      <td class="p-4 text-center">
+        <button onclick="deleteItem('/api/faculty/${f.faculty_id}', loadFaculty)" class="text-xs px-3 py-1.5 bg-red-500/10 text-red-400 rounded-lg font-bold hover:bg-red-500/20 transition-colors border border-red-500/20">Delete</button>
+      </td>
+    </tr>`).join('');
+}
+
+// DEPARTMENTS
+async function loadDepartments() {
+  const depts = await fetchAPI('/api/departments');
+  const colors = ['teal','indigo','purple','orange','blue','pink'];
+  document.getElementById('deptCards').innerHTML = depts.length===0 ? '<p class="col-span-4 text-center text-slate-600 p-8">No departments yet.</p>' : depts.map((d,i)=>`
+    <div class="card p-6 text-center space-y-4 card-hover">
+      <div class="w-14 h-14 bg-${colors[i%6]}-500/10 rounded-2xl flex items-center justify-center text-${colors[i%6]}-400 text-2xl mx-auto">
+        <i class="fa-solid fa-building-columns"></i>
+      </div>
+      <div><p class="font-black text-white">${d.department_name}</p><p class="text-slate-500 text-xs mt-1">ID: ${d.department_id}</p></div>
+      <button onclick="deleteItem('/api/departments/${d.department_id}', loadDepartments)" class="text-xs px-3 py-1.5 bg-red-500/10 text-red-400 rounded-lg font-bold border border-red-500/20">Delete</button>
+    </div>`).join('');
+}
+
+// SUBJECTS
+async function loadSubjects() {
+  const subjects = await fetchAPI('/api/subjects');
+  document.getElementById('subjectTable').innerHTML = subjects.length===0 ? emptyRow(5,'No subjects found.') : subjects.map(s=>`
+    <tr class="table-row transition-colors">
+      <td class="p-4 font-mono text-xs text-slate-500">${s.subject_code||'--'}</td>
+      <td class="p-4 font-bold text-white">${s.subject_name}</td>
+      <td class="p-4"><span class="text-xs px-2 py-1 bg-orange-500/10 text-orange-400 rounded-lg">${s.Department?.department_name||'--'}</span></td>
+      <td class="p-4 text-slate-400 text-sm">${s.assignedFaculty?.name||'Unassigned'}</td>
+      <td class="p-4 text-center">
+        <button onclick="deleteItem('/api/subjects/${s.subject_id}', loadSubjects)" class="text-xs px-3 py-1.5 bg-red-500/10 text-red-400 rounded-lg font-bold border border-red-500/20">Delete</button>
+      </td>
+    </tr>`).join('');
+}
+
+// TIMETABLE
+async function loadTimetable() {
+  const deptId = document.getElementById('ttDept').value;
+  if (!deptId) return;
+  const year = document.getElementById('ttYear').value;
+  const section = document.getElementById('ttSection').value;
+  
+  const data = await fetchAPI(`/api/timetable?department_id=${deptId}&year=${year}&section=${section}`);
+  const days = ['Monday','Tuesday','Wednesday','Thursday','Friday'];
+  const hours = [1,2,3,4,5];
+  const grid = document.getElementById('timetableGrid');
+  
+  const map = {};
+  data.forEach(e => { map[`${e.day}-${e.hour}`] = e; });
+
+  const times = { 1: '09:00 - 10:00', 2: '10:00 - 11:00', 3: '11:15 - 12:15', 4: '13:15 - 14:15', 5: '14:15 - 15:15' };
+
+  grid.innerHTML = `<div class="overflow-x-auto"><table class="w-full text-xs border-collapse">
+    <thead><tr class="border-b border-white/5 text-slate-600 uppercase tracking-wider font-black">
+      <th class="p-4 text-left bg-white/5">Slot</th>${days.map(d=>`<th class="p-4 text-center">${d}</th>`).join('')}
+    </tr></thead>
+    <tbody class="divide-y divide-white/[0.035]">${hours.map(h=>`
+      <tr class="table-row">
+        <td class="p-4 bg-white/5"><p class="font-black text-white">Hr ${h}</p><p class="text-[9px] text-slate-500 font-bold mt-0.5">${times[h]}</p></td>
+        ${days.map(d=>{ 
+          const e=map[`${d}-${h}`]; 
+          return `
+            <td class="p-2 border-r border-white/5 min-w-[140px]">
+              ${e ? `
+                <div class="slot-card" onclick="assignSlot('${d}', ${h}, ${e.subject_id}, ${e.faculty_id})">
+                  <p class="slot-subject">${e.Subject?.subject_name || 'Subject'}</p>
+                  <p class="slot-faculty">${e.Faculty?.name || 'Faculty'}</p>
+                </div>
+              ` : `
+                <div class="slot-empty h-16 rounded-xl flex items-center justify-center text-slate-700 hover:text-teal-400" onclick="assignSlot('${d}', ${h})">
+                  <i class="fa-solid fa-plus text-lg"></i>
+                </div>
+              `}
+            </td>
+          `; 
+        }).join('')}
+      </tr>`).join('')}
+    </tbody>
+  </table></div>`;
+}
+
+function assignSlot(day, hour, subId='', facId='') {
+  const deptId = document.getElementById('ttDept').value;
+  const year = document.getElementById('ttYear').value;
+  const section = document.getElementById('ttSection').value;
+  openModal('addTimetable', { day, hour, deptId, year, section, subId, facId });
+}
+
+// ATTENDANCE
+async function loadAttendance() {
+  const date = document.getElementById('attDate').value;
+  const url = date ? `/api/attendance?date=${date}` : '/api/attendance';
+  const records = await fetchAPI(url);
+  document.getElementById('attendanceTable').innerHTML = records.length===0 ? emptyRow(6,'No attendance records found.') : records.map(r=>`
+    <tr class="table-row transition-colors">
+      <td class="p-4"><div class="flex items-center gap-3">${avatar(r.Student?.name,'teal')}<p class="font-semibold text-white text-sm">${r.Student?.name||'?'}</p></div></td>
+      <td class="p-4 text-slate-400 text-sm">${r.Subject?.subject_name||'?'}</td>
+      <td class="p-4 text-slate-400 text-sm">${r.Faculty?.name||'?'}</td>
+      <td class="p-4 text-slate-400 text-sm">${r.date}</td>
+      <td class="p-4 text-center text-slate-500">${r.hour}</td>
+      <td class="p-4 text-center">${badge(r.status)}</td>
+    </tr>`).join('');
+}
+
+async function loadAnalytics() {
+  try {
+    const [depts, overview, trend, insights, daily, compare] = await Promise.all([
+      fetchAPI('/api/analytics/department').catch(e => { console.error('Dept API fail:', e); return []; }),
+      fetchAPI('/api/analytics/overview').catch(e => { console.error('Overview API fail:', e); return {stats:{overallPct:0}}; }),
+      fetchAPI('/api/analytics/weekly-trend').catch(e => { console.error('Trend API fail:', e); return []; }),
+      fetchAPI('/api/analytics/insights').catch(e => { console.error('Insights API fail:', e); return []; }),
+      fetchAPI('/api/analytics/daily-presence').catch(e => { console.error('Daily API fail:', e); return []; }),
+      fetchAPI('/api/analytics/compare-two-days').catch(e => { console.error('Compare API fail:', e); return {today:0,yesterday:0,diff:0}; })
+    ]);
+  
+  const pct = overview.stats.overallPct||0;
+  document.getElementById('p-momentum-today').textContent = compare.today + '%';
+  document.getElementById('p-yesterday').textContent = compare.yesterday + '%';
+  
+  // Composition Card (top right)
+  document.getElementById('p-presence').textContent = pct + '%';
+  document.getElementById('p-absence').textContent = (100-pct) + '%';
+  
+  const delta = compare.diff;
+  const mInd = document.getElementById('m-indicator');
+  const dEl = document.getElementById('p-m-delta');
+  const dBar = document.getElementById('p-m-bar');
+  
+  if (delta >= 0) {
+    mInd.innerHTML = '<i class="fa-solid fa-arrow-up"></i>';
+    mInd.className = 'w-8 h-8 rounded-lg flex items-center justify-center text-xs bg-emerald-500/10 text-emerald-400';
+    dEl.textContent = `+${delta}% Up`;
+    dEl.className = 'text-xs font-black text-emerald-400';
+  } else {
+    mInd.innerHTML = '<i class="fa-solid fa-arrow-down"></i>';
+    mInd.className = 'w-8 h-8 rounded-lg flex items-center justify-center text-xs bg-rose-500/10 text-rose-400';
+    dEl.textContent = `${delta}% Down`;
+    dEl.className = 'text-xs font-black text-rose-400';
+  }
+  dBar.style.width = compare.today + '%';
+
+  // Smart Insights Render
+  const insContainer = document.getElementById('smartInsights');
+  const typeIcons = { success: 'fa-circle-check text-emerald-400', info: 'fa-circle-info text-blue-400', warning: 'fa-circle-exclamation text-amber-400' };
+  const typeGlow = { success: 'from-emerald-500/10', info: 'from-blue-500/10', warning: 'from-amber-500/10' };
+  insContainer.innerHTML = insights.map(ins => `
+    <div class="card p-5 bg-gradient-to-br ${typeGlow[ins.type]||'from-slate-500/5'} to-transparent border-l-4 ${ins.type==='success'?'border-emerald-500':ins.type==='warning'?'border-amber-500':'border-blue-500'}">
+      <div class="flex items-start gap-4">
+        <i class="fa-solid ${typeIcons[ins.type]||'fa-bolt'} text-lg mt-1"></i>
+        <div><h4 class="font-black text-white text-xs uppercase tracking-widest">${ins.title}</h4><p class="text-slate-400 text-xs mt-1 leading-relaxed">${ins.text}</p></div>
+      </div>
+    </div>`).join('');
+
+  // Daily Feed Render
+  const feed = document.getElementById('dailyFeed');
+  feed.innerHTML = daily.length === 0 ? '<tr><td colspan="4" class="p-10 text-center text-slate-600">No attendance reports submitted today.</td></tr>' : daily.map(r => `
+    <tr class="tr transition-colors">
+      <td class="p-4">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 bg-slate-800 rounded-lg flex items-center justify-center font-black text-xs text-slate-400">${(r.Student?.name||'?').charAt(0)}</div>
+          <p class="font-bold text-white text-sm">${r.Student?.name||'?'}</p>
+        </div>
+      </td>
+      <td class="p-4 text-slate-400 uppercase text-xs font-black">${r.Subject?.subject_name||'--'}</td>
+      <td class="p-4 text-center"><span class="px-3 py-1 rounded-lg text-[10px] font-black uppercase ${r.status==='Present'?'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20':'bg-red-500/10 text-red-400 border border-red-500/20'}">${r.status}</span></td>
+      <td class="p-4 text-right text-slate-500 font-mono text-[10px]">${new Date(r.createdAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}</td>
+    </tr>`).join('');
+
+  const ctxTrend = document.getElementById('analyticsTrend').getContext('2d');
+  const trendGrad = ctxTrend.createLinearGradient(0, 0, 0, 400);
+  trendGrad.addColorStop(0, 'rgba(20, 184, 166, 0.2)');
+  trendGrad.addColorStop(1, 'rgba(20, 184, 166, 0)');
+  
+  new Chart(ctxTrend, {
+    type: 'bar',
+    data: {
+      labels: ['Yesterday', 'Today'],
+      datasets: [{
+        label: 'Institutional Presence %',
+        data: [compare.yesterday, compare.today],
+        backgroundColor: [
+          'rgba(99, 102, 241, 0.4)',
+          'rgba(20, 184, 166, 0.8)'
+        ],
+        borderColor: ['#6366f1', '#14b8a6'],
+        borderWidth: 2,
+        borderRadius: 12
+      }]
+    },
+    options: {
+      ...chartOpts(100),
+      layout: { padding: 10 },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: '#64748b', font: { weight: 'bold' } } },
+        y: { max: 100, min: 0, grid: { color: 'rgba(255,255,255,0.03)', borderDash: [5,5] }, ticks: { color: '#64748b' } }
+      }
+    }
+  });
+
+  new Chart(document.getElementById('analyticsBar').getContext('2d'), {
+    type: 'bar',
+    data: {
+      labels: depts.map(d => d.name),
+      datasets: [{
+        label: 'Attendance %',
+        data: depts.map(d => d.pct),
+        backgroundColor: 'rgba(99, 102, 241, 0.8)',
+        borderRadius: 8,
+        hoverBackgroundColor: '#818cf8'
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { max: 100, grid: { color: 'rgba(255,255,255,0.03)' }, ticks: { color: '#64748b' } },
+        y: { grid: { display: false }, ticks: { color: '#f1f5f9', font: { weight: 'bold' } } }
+      }
+    }
+  });
+
+  new Chart(document.getElementById('analyticsPie').getContext('2d'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Present', 'Absent'],
+      datasets: [{
+        data: [pct, 100 - pct],
+        backgroundColor: ['#14b8a6', 'rgba(239, 68, 68, 0.2)'],
+        borderColor: '#0a0f1e',
+        borderWidth: 4
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      cutout: '80%'
+    }
+  });
+} catch (err) {
+  console.error('CRITICAL: Analytics load failed:', err);
+}
+}
+
+// LOW ATTENDANCE
+async function loadLow() {
+  const data = await fetchAPI('/api/analytics/low-attendance');
+  document.getElementById('lowTable').innerHTML = data.length===0 ? emptyRow(6,'No students below 75% attendance.') : data.map(s=>`
+    <tr class="table-row transition-colors">
+      <td class="p-4"><div class="flex items-center gap-3">${avatar(s.name,'red')}<div><p class="font-bold text-white text-sm">${s.name}</p><p class="text-slate-500 text-xs">${s.register_number||''}</p></div></div></td>
+      <td class="p-4"><span class="text-xs px-2 py-1 bg-white/5 text-slate-400 rounded-lg">${s.department||'--'}</span></td>
+      <td class="p-4 text-slate-400 text-xs">${s.email}</td>
+      <td class="p-4 text-center text-emerald-400 font-bold">${s.present}</td>
+      <td class="p-4 text-center text-slate-400">${s.total}</td>
+      <td class="p-4 text-center"><span class="text-sm font-black text-red-400">${s.pct}%</span></td>
+    </tr>`).join('');
+}
+
+// MODALS
+async function openModal(type, params = {}) {
+  const depts = await fetchAPI('/api/departments');
+  const deptOpts = depts.map(d=>`<option value="${d.department_id}" ${params.deptId==d.department_id?'selected':''}>${d.department_name}</option>`).join('');
+  const faculty = (type==='addSubject'||type==='addTimetable') ? await fetchAPI('/api/faculty') : [];
+  const facOpts = faculty.map(f=>`<option value="${f.faculty_id}" ${params.facId==f.faculty_id?'selected':''}>${f.name}</option>`).join('');
+  const subjects = type==='addTimetable' ? await fetchAPI('/api/subjects') : [];
+  const subOpts = subjects.map(s=>`<option value="${s.subject_id}" ${params.subId==s.subject_id?'selected':''}>${s.subject_name}</option>`).join('');
+  
+  const times = { 1: ['09:00','10:00'], 2: ['10:00','11:00'], 3: ['11:15','12:15'], 4: ['13:15','14:15'], 5: ['14:15','15:15'] };
+  const defTime = times[params.hour] || ['09:00','10:00'];
+
+  const configs = {
+    addStudent: { title:'Register New Student', color:'#14b8a6',
+      html:`
+        <div class="form-container">
+          <div class="form-row"><label class="form-label">Full Name</label><div class="form-field"><input id="sName" placeholder="e.g. Madhan Mohan" class="swal2-input"></div></div>
+          <div class="form-row"><label class="form-label">Reg. Number</label><div class="form-field"><input id="sReg" placeholder="CS2021001" class="swal2-input"></div></div>
+          <div class="form-row"><label class="form-label">Student ID</label><div class="form-field"><input id="sEmail" placeholder="Roll Number / Email" class="swal2-input"></div></div>
+          <div class="form-row"><label class="form-label">Mobile</label><div class="form-field"><input id="sMob" placeholder="9876543210" class="swal2-input"></div></div>
+          <div class="form-row"><label class="form-label">Password</label><div class="form-field"><input id="sPwd" type="password" placeholder="••••••••" class="swal2-input"></div></div>
+          <div class="form-row"><label class="form-label">Department</label><div class="form-field"><select id="sDept" class="swal2-input">${deptOpts}</select></div></div>
+          <div class="form-row">
+            <label class="form-label">Year / Sec</label>
+            <div class="form-field flex gap-2">
+              <input id="sYear" type="number" min="1" max="4" value="2" class="swal2-input" style="flex:1">
+              <input id="sSec" placeholder="A" value="A" class="swal2-input" style="flex:1">
+            </div>
+          </div>
+        </div>`,
+      preConfirm: async () => {
+        const body = { name:v('sName'), register_number:v('sReg'), email:v('sEmail'), mobile_number:v('sMob'), password:v('sPwd'), department_id:v('sDept'), year:parseInt(v('sYear'))||1, section:v('sSec')||'A' };
+        if (!body.name||!body.email||!body.password) return Swal.showValidationMessage('Required: Name, ID, Password');
+        try { await fetchAPI('/api/students', {method:'POST', body:JSON.stringify(body)}); } 
+        catch (e) { return Swal.showValidationMessage(e.message); }
+      }
+    },
+    addFaculty: { title:'Register New Faculty', color:'#6366f1',
+      html:`
+        <div class="form-container">
+          <div class="form-row"><label class="form-label">Full Name</label><div class="form-field"><input id="fName" placeholder="e.g. Dr. Priya" class="swal2-input"></div></div>
+          <div class="form-row"><label class="form-label">Staff ID / No</label><div class="form-field"><input id="fEmail" placeholder="Employee Code / Email" class="swal2-input"></div></div>
+          <div class="form-row"><label class="form-label">Mobile No</label><div class="form-field"><input id="fMob" placeholder="9876543210" class="swal2-input"></div></div>
+          <div class="form-row"><label class="form-label">Password</label><div class="form-field"><input id="fPwd" type="password" placeholder="••••••••" class="swal2-input"></div></div>
+          <div class="form-row"><label class="form-label">Department</label><div class="form-field"><select id="fDept" class="swal2-input">${deptOpts}</select></div></div>
+        </div>`,
+      preConfirm: async () => {
+        const body = { name:v('fName'), email:v('fEmail'), mobile_number:v('fMob'), password:v('fPwd'), department_id:v('fDept') };
+        if (!body.name||!body.email||!body.password) return Swal.showValidationMessage('Required: Name, ID, Password');
+        try { await fetchAPI('/api/faculty', {method:'POST', body:JSON.stringify(body)}); }
+        catch (e) { return Swal.showValidationMessage(e.message); }
+      }
+    },
+    addDept: { title:'Add Central Department', color:'#a855f7',
+      html:`
+        <div class="form-container">
+          <div class="form-row"><label class="form-label">Dept Name</label><div class="form-field"><input id="dName" placeholder="e.g. Mechanical Engineering" class="swal2-input"></div></div>
+        </div>`,
+      preConfirm: async () => {
+        const body = { department_name: v('dName') };
+        if (!body.department_name) return Swal.showValidationMessage('Name required');
+        try { await fetchAPI('/api/departments', {method:'POST', body:JSON.stringify(body)}); }
+        catch (e) { return Swal.showValidationMessage(e.message); }
+      }
+    },
+    addSubject: { title:'Register New Subject', color:'#f97316',
+      html:`
+        <div class="form-container">
+          <div class="form-row"><label class="form-label">Subject Name</label><div class="form-field"><input id="sjName" placeholder="e.g. Data Structures" class="swal2-input"></div></div>
+          <div class="form-row"><label class="form-label">Subject Code</label><div class="form-field"><input id="sjCode" placeholder="e.g. CS301" class="swal2-input"></div></div>
+          <div class="form-row"><label class="form-label">Department</label><div class="form-field"><select id="sjDept" class="swal2-input">${deptOpts}</select></div></div>
+          <div class="form-row"><label class="form-label">Assigned Faculty</label><div class="form-field"><select id="sjFac" class="swal2-input"><option value="">Unassigned</option>${facOpts}</select></div></div>
+        </div>`,
+      preConfirm: async () => {
+        const body = { subject_name:v('sjName'), subject_code:v('sjCode'), department_id:v('sjDept'), faculty_id:v('sjFac')||null };
+        if (!body.subject_name) return Swal.showValidationMessage('Name required');
+        try { await fetchAPI('/api/subjects', {method:'POST', body:JSON.stringify(body)}); }
+        catch (e) { return Swal.showValidationMessage(e.message); }
+      }
+    },
+    addTimetable: { title:'Assign Class Slot', color:'#14b8a6',
+      html:`
+        <div class="form-container">
+          <div style="background:rgba(20,184,166,0.05); padding:12px; border-radius:12px; margin-bottom:15px; border:1px solid rgba(20,184,166,0.1)">
+             <p style="font-weight:900; font-size:10px; color:#64748b; margin:0; text-transform:uppercase">Target Slot</p>
+             <p style="font-weight:900; font-size:15px; color:#fff; margin:4px 0 0 0">${params.day || '--'} • Hour ${params.hour || '--'}</p>
+          </div>
+          <input type="hidden" id="tDept" value="${params.deptId||''}">
+          <input type="hidden" id="tYear" value="${params.year||''}">
+          <input type="hidden" id="tSec" value="${params.section||''}">
+          <input type="hidden" id="tDay" value="${params.day||''}">
+          <input type="hidden" id="tHour" value="${params.hour||''}">
+          
+          <div class="form-row"><label class="form-label">Subject</label><div class="form-field"><select id="tSub" class="swal2-input"><option value="">-- Choose Subject --</option>${subOpts}</select></div></div>
+          <div class="form-row"><label class="form-label">Faculty</label><div class="form-field"><select id="tFac" class="swal2-input"><option value="">-- Choose Faculty --</option>${facOpts}</select></div></div>
+          
+          <div class="form-row">
+            <label class="form-label">Timings</label>
+            <div class="form-field flex gap-2">
+              <input id="tStart" type="time" class="swal2-input" value="${defTime[0]}" style="flex:1">
+              <input id="tEnd" type="time" class="swal2-input" value="${defTime[1]}" style="flex:1">
+            </div>
+          </div>
+        </div>`,
+      preConfirm: async () => {
+        const body = { 
+          department_id:v('tDept'), subject_id:v('tSub'), faculty_id:v('tFac'), 
+          day:v('tDay'), hour:v('tHour'), year:v('tYear'), section:v('tSec'), 
+          start_time:v('tStart'), end_time:v('tEnd') 
+        };
+        if (!body.subject_id || !body.faculty_id) return Swal.showValidationMessage('Selection missing');
+        try { await fetchAPI('/api/timetable', {method:'POST', body:JSON.stringify(body)}); }
+        catch (e) { return Swal.showValidationMessage(e.message); }
+      }
+    }
+  };
+
+  const c = configs[type];
+  const loaders = {addStudent:loadStudents, addFaculty:loadFaculty, addDept:loadDepartments, addSubject:loadSubjects, addTimetable:loadTimetable};
+  Swal.fire({ background:'#0f172a', color:'#f1f5f9', title:`<span style="font-weight:900; text-transform:uppercase; letter-spacing:1px">${c.title}</span>`, html:c.html, confirmButtonText:'Save & Sync', confirmButtonColor:c.color, showCancelButton:true, cancelButtonColor:'#1e293b', preConfirm:c.preConfirm })
+    .then(r => { if(r.isConfirmed) { Swal.fire({icon:'success',title:'Saved!',background:'#0f172a',color:'#f1f5f9',confirmButtonColor:'#14b8a6',timer:1000,showConfirmButton:false}); loaders[type](); } });
+}
+
+const v = id => document.getElementById(id)?.value || '';
+const h = () => ({ 'Content-Type':'application/json', 'Authorization':'Bearer '+localStorage.getItem('token') });
+
+async function deleteItem(url, reload) {
+  const r = await Swal.fire({ icon:'warning', title:'<span style="font-weight:900">Confirm Delete</span>', text:'This action cannot be undone.', showCancelButton:true, confirmButtonColor:'#ef4444', confirmButtonText:'Delete', cancelButtonColor:'#1e293b', background:'#0f172a', color:'#f1f5f9' });
+  if (r.isConfirmed) {
+    try { await fetchAPI(url, {method:'DELETE'}); }
+    catch (e) { return Swal.fire({icon:'error', title:'Error', text:e.message, background:'#0f172a', color:'#f1f5f9'}); }
+    Swal.fire({icon:'success',title:'Deleted',timer:1000,showConfirmButton:false,background:'#0f172a',color:'#f1f5f9'});
+    reload();
+  }
+}
+
+// Populate dept dropdowns
+fetchAPI('/api/departments').then(depts => {
+  const sel = document.getElementById('ttDept');
+  depts.forEach(d => { const o=document.createElement('option'); o.value=d.department_id; o.textContent=d.department_name; sel.appendChild(o); });
+});
+
+document.getElementById('attDate').valueAsDate = new Date();
+</script>
+</body>
+</html>

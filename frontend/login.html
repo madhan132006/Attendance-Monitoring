@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portal Login | LearnTrack</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <style>
+    :root { --accent: #14b8a6; --bg: #030712; }
+    * { font-family: 'Outfit', sans-serif; box-sizing: border-box; }
+    
+    body { 
+      background: linear-gradient(rgba(3, 7, 18, 0.7), rgba(3, 7, 18, 0.4)), url('assets/login_bg.png');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      min-height: 100vh; 
+      width: 100vw; 
+      margin: 0; 
+      color: #f1f5f9; 
+      display: flex; 
+      flex-direction: column; 
+      overflow-x: hidden; 
+    }
+    
+    /* Role Cards */
+    .role-card { background: rgba(15, 23, 42, 0.5); border: 1px solid rgba(255,255,255,0.08); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1); cursor: pointer; }
+    .role-card:hover { transform: translateY(-12px) scale(1.02); border-color: var(--accent); background: rgba(15, 23, 42, 0.7); box-shadow: 0 25px 50px -12px rgba(0,0,0,0.8); }
+    .role-card.active { border-color: var(--accent); background: rgba(20, 184, 166, 0.2); }
+    
+    /* Login Glass Container */
+    .glass-form { background: rgba(15, 23, 42, 0.7); border: 1px solid rgba(255,255,255,0.08); backdrop-filter: blur(30px); -webkit-backdrop-filter: blur(30px); border-radius: 40px; box-shadow: 0 40px 100px -20px rgba(0,0,0,0.9); }
+
+    /* Form Styles */
+    input { background: rgba(255,255,255,0.03) !important; border: 1.5px solid rgba(255,255,255,0.08) !important; color: #fff !important; padding: 14px 14px 14px 44px !important; border-radius: 16px !important; font-size: 14px !important; font-weight: 600 !important; width: 100%; outline: none; transition: all 0.3s; }
+    input:focus { border-color: var(--accent) !important; background: rgba(255, 255, 255, 0.05) !important; }
+    
+    .btn-login { background: var(--accent); color: #000; padding: 16px; border-radius: 16px; font-weight: 900; font-size: 15px; width: 100%; text-transform: uppercase; letter-spacing: 0.1em; transition: all 0.3s; }
+    .btn-login:hover { transform: scale(1.02); box-shadow: 0 15px 30px -10px rgba(20, 184, 166, 0.5); }
+
+    .fade-in { animation: fadeIn 0.5s ease forwards; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+    #protocolGuard { display: none; width: 100%; background: #991b1b; padding: 12px; text-align: center; font-weight: 800; font-size: 13px; color: white; border-bottom: 1px solid rgba(255,255,255,0.1); }
+    #protocolGuard a { color: #facc15; text-decoration: underline; margin-left: 10px; }
+  </style>
+</head>
+<body>
+
+  <div class="flex-1 flex flex-col items-center justify-center p-6 relative">
+    
+    <!-- Role Selection (The "Previous" Design) -->
+    <div id="roleSelection" class="w-full max-w-5xl text-center fade-in">
+      <div class="mb-16">
+        <div class="inline-flex items-center gap-2 px-4 py-2 bg-teal-500/10 border border-teal-500/20 rounded-full text-teal-400 text-[10px] font-black uppercase tracking-widest mb-6">
+          <i class="fa-solid fa-lock mr-1"></i> Secure Entrance
+        </div>
+        <h1 class="text-5xl lg:text-7xl font-black italic tracking-tighter text-white mb-4 uppercase">Select Your <span class="text-teal-400">Portal.</span></h1>
+        <p class="text-slate-500 font-bold max-w-xl mx-auto">Choose your destination to access personalized management tools and real-time data.</p>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-8">
+        <!-- Admin Card -->
+        <div onclick="selectRole('admin')" class="role-card p-10 rounded-[40px] group">
+          <div class="w-16 h-16 bg-teal-500/20 rounded-2xl flex items-center justify-center text-teal-400 text-3xl mb-8 group-hover:scale-110 transition-transform">
+            <i class="fa-solid fa-user-shield"></i>
+          </div>
+          <h3 class="text-2xl font-black text-white mb-3">ADMIN</h3>
+          <p class="text-slate-500 text-sm font-medium">System oversight, user management, and global analytics.</p>
+        </div>
+
+        <!-- Faculty Card -->
+        <div onclick="selectRole('faculty')" class="role-card p-10 rounded-[40px] group">
+          <div class="w-16 h-16 bg-blue-500/20 rounded-2xl flex items-center justify-center text-blue-400 text-3xl mb-8 group-hover:scale-110 transition-transform">
+            <i class="fa-solid fa-chalkboard-user"></i>
+          </div>
+          <h3 class="text-2xl font-black text-white mb-3">FACULTY</h3>
+          <p class="text-slate-500 text-sm font-medium">Attendance tracking, subject management, and student reports.</p>
+        </div>
+
+        <!-- Student Card -->
+        <div onclick="selectRole('student')" class="role-card p-10 rounded-[40px] group">
+          <div class="w-16 h-16 bg-purple-500/20 rounded-2xl flex items-center justify-center text-purple-400 text-3xl mb-8 group-hover:scale-110 transition-transform">
+            <i class="fa-solid fa-user-graduate"></i>
+          </div>
+          <h3 class="text-2xl font-black text-white mb-3">STUDENT</h3>
+          <p class="text-slate-500 text-sm font-medium">Personal progress, attendance history, and notifications.</p>
+        </div>
+      </div>
+
+      <div class="mt-16">
+        <a href="index.html" class="text-slate-600 hover:text-white font-black uppercase text-[10px] tracking-widest transition-colors">
+          <i class="fa-solid fa-arrow-left mr-2"></i> Back to Home
+        </a>
+      </div>
+    </div>
+
+    <!-- Login Form Container (Hidden by default) -->
+    <div id="loginFormContainer" class="hidden w-full max-w-md fade-in">
+      <div class="glass-form p-10 shadow-2xl relative overflow-hidden">
+        <!-- Accent dynamic color blob -->
+        <div id="formAccent" class="absolute -top-20 -right-20 w-40 h-40 bg-teal-500/10 rounded-full blur-3xl"></div>
+        
+        <div class="mb-10 relative z-10 flex items-center justify-between">
+          <div>
+            <h2 id="formTitle" class="text-3xl font-black text-white italic mb-1 uppercase">Master Access</h2>
+            <p id="formSubtitle" class="text-slate-500 font-bold text-xs">Verify credentials to continue.</p>
+          </div>
+          <button onclick="showRoles()" class="w-10 h-10 bg-white/5 hover:bg-white/10 rounded-xl flex items-center justify-center text-slate-500 transition-colors">
+            <i class="fa-solid fa-rotate"></i>
+          </button>
+        </div>
+
+        <form id="loginForm" class="space-y-6 relative z-10" autocomplete="off">
+          <input type="hidden" id="role" name="role" value="admin">
+          
+          <div class="relative group">
+            <label id="idLabel" class="text-[10px] text-slate-500 font-black uppercase tracking-widest ml-1 block mb-1.5">Identifier</label>
+            <i id="idIcon" class="fa-solid fa-id-card absolute left-4 bottom-[15px] text-slate-500 group-focus-within:text-teal-400 transition-colors"></i>
+            <input type="text" id="user_email" name="email" placeholder="Identifier / Email" required>
+          </div>
+
+          <div class="relative group">
+            <label class="text-[10px] text-slate-500 font-black uppercase tracking-widest ml-1 block mb-1.5">Security Key</label>
+            <i id="passIcon" class="fa-solid fa-lock absolute left-4 bottom-[15px] text-slate-500 group-focus-within:text-teal-400 transition-colors"></i>
+            <input type="password" id="user_password" name="password" placeholder="••••••••" required>
+          </div>
+
+          <button type="submit" id="loginBtn" class="btn-login flex items-center justify-center gap-2">
+            <span id="btnText">Unlock System</span>
+            <i class="fa-solid fa-arrow-right-long"></i>
+          </button>
+        </form>
+
+        <div class="mt-8 pt-6 border-t border-white/5 flex flex-col items-center gap-4 relative z-10">
+          <div class="flex gap-2 w-full">
+            <button id="quickFill" class="flex-1 text-[10px] font-black bg-white/5 text-slate-400 px-5 py-4 rounded-xl hover:bg-white/10 uppercase tracking-widest transition-all">
+              <i class="fa-solid fa-magic-wand-sparkles mr-2"></i> Quick Fill
+            </button>
+          </div>
+          <p class="text-[9px] text-slate-700 font-black uppercase tracking-widest">Secured by LearnTrack Core Security</p>
+        </div>
+      </div>
+      
+      <div class="text-center mt-8">
+        <a href="index.html" class="text-slate-600 hover:text-white font-black uppercase text-[10px] tracking-widest transition-colors">
+          <i class="fa-solid fa-house mr-2"></i> Back to Home
+        </a>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    if (window.location.protocol === 'file:') {
+       const guard = document.getElementById('protocolGuard');
+       guard.style.display = 'block';
+       console.warn('Protocol Guard Active');
+    }
+
+    const rolesMap = {
+      admin: {
+        title: 'Master Access',
+        subtitle: 'Elevated privileges required.',
+        accent: '#14b8a6',
+        btn: 'Unlock System',
+        id: 'Admin Email',
+        icon: 'fa-user-shield',
+        demoEmail: 'admin@college.local'
+      },
+      faculty: {
+        title: 'Faculty Portal',
+        subtitle: 'Verify staff credentials.',
+        accent: '#3b82f6',
+        btn: 'Unlock Dashboard',
+        id: 'Staff ID / Email',
+        icon: 'fa-chalkboard-user',
+        demoEmail: 'faculty@college.local'
+      },
+      student: {
+        title: 'Student Portal',
+        subtitle: 'Enter roll number.',
+        accent: '#a855f7',
+        btn: 'Unlock Records',
+        id: 'Roll No / Email',
+        icon: 'fa-user-graduate',
+        demoEmail: 'madhanmohan01107@gmail.com'
+      }
+    };
+
+    function selectRole(role) {
+      const config = rolesMap[role];
+      document.documentElement.style.setProperty('--accent', config.accent);
+      document.getElementById('role').value = role;
+      document.getElementById('formTitle').innerText = config.title;
+      document.getElementById('formSubtitle').innerText = config.subtitle;
+      document.getElementById('btnText').innerText = config.btn;
+      document.getElementById('idLabel').innerText = config.id;
+      document.getElementById('formAccent').style.background = config.accent + '20';
+      
+      const idIcon = document.getElementById('idIcon');
+      idIcon.className = `fa-solid ${config.icon} absolute left-4 bottom-[15px] text-slate-500 group-focus-within:text-[${config.accent}] transition-colors`;
+      
+      document.getElementById('roleSelection').classList.add('hidden');
+      document.getElementById('loginFormContainer').classList.remove('hidden');
+    }
+
+    function showRoles() {
+      document.getElementById('roleSelection').classList.remove('hidden');
+      document.getElementById('loginFormContainer').classList.add('hidden');
+    }
+
+    // SMART LOGIC: Auto-select from URL
+    window.onload = () => {
+      const params = new URLSearchParams(window.location.search);
+      const role = params.get('role');
+      if (role && rolesMap[role]) {
+        selectRole(role);
+      }
+    };
+
+    document.getElementById('quickFill').addEventListener('click', () => {
+      const role = document.getElementById('role').value;
+      const config = rolesMap[role];
+      document.getElementById('user_email').value = config.demoEmail;
+      document.getElementById('user_password').value = 'admin123';
+      Swal.fire({ icon:'success', title:'Success', text:role.toUpperCase() + ' Identity Loaded', timer:700, showConfirmButton:false, background:'#020617', color:'#fff' });
+      setTimeout(() => document.getElementById('loginForm').dispatchEvent(new Event('submit')), 300);
+    });
+  </script>
+</body>
+</html>

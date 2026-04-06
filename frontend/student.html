@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Portal – LearnTrack</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root { --p: #14b8a6; --s: #6366f1; --a: #8b5cf6; --bg: #030712; --card: rgba(17, 24, 39, 0.4); }
+    body { background-color: var(--bg); background-image: radial-gradient(circle at 50% -20%, #1e1b4b 0%, transparent 60%); color: #f1f5f9; min-height: 100vh; }
+    .sidebar { background: rgba(3, 7, 18, 0.4); backdrop-filter: blur(25px); border-right: 1px solid rgba(255,255,255,0.05); }
+    .card { background: var(--card); backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.06); border-radius: 24px; transition: all 0.5s cubic-bezier(0.19, 1, 0.22, 1); }
+    .card:hover { transform: translateY(-8px) scale(1.005); border-color: rgba(20, 184, 166, 0.3); box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.5), 0 0 40px -10px rgba(20, 184, 166, 0.1); }
+    .nav-item { display:flex; align-items:center; gap:12px; padding:12px 18px; border-radius:14px; font-weight:700; font-size:13px; color:#64748b; transition:all 0.3s; cursor:pointer; text-transform: uppercase; letter-spacing: 0.05em; }
+    .nav-item:hover { background:rgba(255,255,255,0.03); color:#f1f5f9; }
+    .nav-item.active { background: linear-gradient(135deg, rgba(20, 184, 166, 0.1), rgba(99, 102, 241, 0.1)); color: #14b8a6; border-left: 3px solid #14b8a6; box-shadow: inset 10px 0 20px -10px rgba(20, 184, 166, 0.2); }
+    .tr:hover { background:rgba(255,255,255,0.02); }
+    .bp { background:rgba(16,185,129,0.12); color:#34d399; border:1px solid rgba(16,185,129,0.2); font-weight: 800; border-radius: 8px; padding: 2px 10px; }
+    .ba { background:rgba(239,68,68,0.12); color:#f87171; border:1px solid rgba(239,68,68,0.2); font-weight: 800; border-radius: 8px; padding: 2px 10px; }
+    ::-webkit-scrollbar{width:4px}::-webkit-scrollbar-thumb{background:#1e293b;border-radius:4px}
+  </style>
+</head>
+<body class="flex h-screen overflow-hidden">
+<!-- SIDEBAR -->
+<aside class="sidebar w-60 flex flex-col flex-shrink-0">
+  <div class="p-5 border-b border-white/5 flex items-center gap-3">
+    <div class="w-9 h-9 bg-gradient-to-br from-teal-400 to-emerald-500 rounded-xl flex items-center justify-center text-white flex-shrink-0"><i class="fa-solid fa-graduation-cap text-sm"></i></div>
+    <div><p class="font-black text-white text-sm">LearnTrack</p><p class="text-teal-400 text-[10px] font-bold uppercase tracking-widest">Student</p></div>
+  </div>
+  <div class="px-4 py-3 border-b border-white/5">
+    <div class="bg-gradient-to-br from-teal-900/40 to-emerald-900/30 border border-teal-500/20 rounded-xl p-3">
+      <div class="flex items-center gap-3 mb-3">
+        <div class="w-10 h-10 bg-gradient-to-br from-teal-500 to-emerald-500 rounded-xl flex items-center justify-center font-black flex-shrink-0" id="stuAvatar">S</div>
+        <div class="min-w-0"><p class="text-white font-bold text-sm truncate" id="stuName">Student</p><p class="text-teal-400 text-xs font-semibold">Enrolled</p></div>
+      </div>
+      <div class="bg-white/5 rounded-lg p-2 text-center"><p class="text-[10px] text-slate-500 font-bold">Overall Attendance</p><p class="text-xl font-black text-white mt-0.5" id="overallPct">--</p></div>
+    </div>
+  </div>
+  <nav class="flex-1 p-3 space-y-0.5 overflow-y-auto">
+    <div class="nav-item active" onclick="showTab('dashboard',this)"><i class="fa-solid fa-chart-line icon"></i>My Dashboard</div>
+    <div class="nav-item" onclick="showTab('detail',this)"><i class="fa-solid fa-clock-rotate-left icon"></i>Attendance Details</div>
+    <div class="nav-item" onclick="showTab('subjects',this)"><i class="fa-solid fa-book-open icon"></i>Subject Analysis</div>
+    <div class="nav-item" onclick="showTab('notifications',this)">
+      <i class="fa-solid fa-bell icon"></i>Notifications <span id="notifBadge" class="hidden ml-auto bg-red-500 text-white text-[10px] px-1.5 rounded-full font-black">0</span>
+    </div>
+  </nav>
+  <div class="p-3 border-t border-white/5">
+    <div class="nav-item text-red-500 hover:!bg-red-500/10" onclick="logout()"><i class="fa-solid fa-right-from-bracket icon"></i>Logout</div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="flex-1 flex flex-col overflow-hidden">
+  <header class="bg-[#0a0f1e]/80 backdrop-blur border-b border-white/5 px-8 py-4 flex justify-between items-center flex-shrink-0">
+    <div><h1 class="text-lg font-black text-white" id="pageTitle">My Dashboard</h1><p class="text-slate-500 text-xs mt-0.5" id="pageDate"></p></div>
+    <a href="/index.html" class="text-xs text-slate-500 hover:text-teal-400 transition-colors font-semibold"><i class="fa-solid fa-house mr-1"></i>Home</a>
+  </header>
+
+  <div class="flex-1 overflow-auto p-8">
+
+    <!-- DASHBOARD -->
+    <div id="tab-dashboard">
+      <!-- Hero Card -->
+      <div class="bg-gradient-to-r from-teal-600/80 to-emerald-600/60 border border-teal-500/30 rounded-3xl p-8 mb-8 relative overflow-hidden">
+        <div class="absolute -right-10 -top-10 w-40 h-40 bg-white/5 rounded-full pointer-events-none"></div>
+        <div class="relative z-10">
+          <p class="text-white/60 font-semibold mb-1">Welcome back,</p>
+          <h2 class="text-4xl font-black text-white mb-4" id="greetName">Student!</h2>
+          <div class="flex flex-wrap gap-4">
+            <div class="bg-white/15 backdrop-blur border border-white/20 rounded-xl px-5 py-3 text-center">
+              <p class="text-white/60 text-xs font-bold">Attendance</p>
+              <p class="text-2xl font-black text-white" id="heroAtt">--%</p>
+            </div>
+            <div class="bg-white/15 backdrop-blur border border-white/20 rounded-xl px-5 py-3 text-center">
+              <p class="text-white/60 text-xs font-bold">Present Days</p>
+              <p class="text-2xl font-black text-white" id="heroPresent">--</p>
+            </div>
+            <div class="bg-white/15 backdrop-blur border border-white/20 rounded-xl px-5 py-3 text-center">
+              <p class="text-white/60 text-xs font-bold">Absent Days</p>
+              <p class="text-2xl font-black text-white" id="heroAbsent">--</p>
+            </div>
+            <div class="bg-white/15 backdrop-blur border border-white/20 rounded-xl px-5 py-3 text-center">
+              <p class="text-white/60 text-xs font-bold">Status</p>
+              <p class="text-lg font-black" id="heroStatus">Good</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid lg:grid-cols-2 gap-6">
+        <!-- Trend chart -->
+        <div class="card p-6">
+          <h3 class="font-black text-sm text-white mb-5 flex items-center gap-2"><i class="fa-solid fa-chart-line text-teal-400"></i>Attendance Trend</h3>
+          <div class="h-56"><canvas id="trendChart"></canvas></div>
+        </div>
+        <!-- Subject quick view -->
+        <div class="card p-6">
+          <h3 class="font-black text-sm text-white mb-4 flex items-center gap-2"><i class="fa-solid fa-book-open text-emerald-400"></i>Subject Summary</h3>
+          <div id="subSummary" class="space-y-3"></div>
+        </div>
+      </div>
+
+      <!-- NEW: Export Reports Section -->
+      <div class="mt-8">
+        <h3 class="font-black text-sm text-white mb-6 flex items-center gap-2"><i class="fa-solid fa-file-export text-indigo-400"></i> Performance Exports</h3>
+        <div class="grid md:grid-cols-2 gap-6">
+          <div class="card p-6 border-emerald-500/10 hover:border-emerald-500/30 transition-colors group cursor-pointer" onclick="downloadFile('/api/reports/excel', 'my_attendance.xlsx')">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-4">
+                <div class="w-12 h-12 bg-emerald-500/10 rounded-xl flex items-center justify-center text-emerald-400 text-xl group-hover:scale-110 transition-transform"><i class="fa-solid fa-file-excel"></i></div>
+                <div><p class="font-black text-white text-sm">Download Excel</p><p class="text-slate-500 text-[10px] font-bold uppercase tracking-widest">Full Session History</p></div>
+              </div>
+              <i class="fa-solid fa-download text-slate-700 group-hover:text-emerald-400"></i>
+            </div>
+          </div>
+          <div class="card p-6 border-red-500/10 hover:border-red-500/30 transition-colors group cursor-pointer" onclick="downloadFile('/api/reports/pdf', 'my_attendance.pdf')">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-4">
+                <div class="w-12 h-12 bg-red-500/10 rounded-xl flex items-center justify-center text-red-400 text-xl group-hover:scale-110 transition-transform"><i class="fa-solid fa-file-pdf"></i></div>
+                <div><p class="font-black text-white text-sm">Download PDF</p><p class="text-slate-500 text-[10px] font-bold uppercase tracking-widest">Official PDF Report</p></div>
+              </div>
+              <i class="fa-solid fa-download text-slate-700 group-hover:text-red-400"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ATTENDANCE DETAILS -->
+    <div id="tab-detail" class="hidden">
+      <div class="flex justify-between items-center mb-6">
+        <h2 class="text-xl font-black">Attendance Records</h2>
+        <select id="detailFilter" onchange="renderDetail()" class="bg-white/5 border border-white/10 text-slate-300 text-sm rounded-xl px-3 py-2 outline-none">
+          <option value="all">All Records</option>
+          <option value="Present">Present Only</option>
+          <option value="Absent">Absent Only</option>
+        </select>
+      </div>
+      <div class="card overflow-hidden">
+        <table class="w-full text-sm">
+          <thead><tr class="border-b border-white/5 text-slate-600 text-[11px] uppercase tracking-wider font-black">
+            <th class="p-4 text-left">Date</th><th class="p-4 text-left">Subject</th><th class="p-4 text-center">Hour</th><th class="p-4 text-center">Status</th>
+          </tr></thead>
+          <tbody id="detailTable" class="divide-y divide-white/[.035]"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- SUBJECT ANALYSIS -->
+    <div id="tab-subjects" class="hidden">
+      <h2 class="text-xl font-black mb-6">Subject-wise Analysis</h2>
+      <div id="subjectAnalysis" class="space-y-5"></div>
+    </div>
+
+    <!-- NOTIFICATIONS -->
+    <div id="tab-notifications" class="hidden">
+      <div class="flex justify-between items-center mb-6">
+        <h2 class="text-xl font-black">Notifications</h2>
+        <button onclick="markAllRead()" class="text-xs text-slate-500 hover:text-teal-400 font-semibold transition-colors">Mark all as read</button>
+      </div>
+      <div id="notifList" class="space-y-4"></div>
+    </div>
+
+  </div>
+</main>
+
+<script src="app.js"></script>
+<script>
+const user=JSON.parse(localStorage.getItem('user')||'null');
+if(!user||user.role!=='student') window.location.replace(PAGE_BASE + 'index.html');
+const firstName=(user?.name||'Student').split(' ')[0];
+document.getElementById('stuName').textContent=user?.name||'Student';
+document.getElementById('greetName').textContent=firstName+'!';
+document.getElementById('stuAvatar').textContent=firstName.charAt(0).toUpperCase();
+document.getElementById('pageDate').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+
+const TABS=['dashboard','detail','subjects','notifications'];
+let allRecords=[];
+
+function showTab(name,el){
+  TABS.forEach(t=>document.getElementById('tab-'+t)?.classList.add('hidden'));
+  document.getElementById('tab-'+name)?.classList.remove('hidden');
+  document.querySelectorAll('.nav-item').forEach(l=>l.classList.remove('active'));
+  if(el)el.classList.add('active');
+  const labels={dashboard:'My Dashboard',detail:'Attendance Details',subjects:'Subject Analysis',notifications:'Notifications'};
+  document.getElementById('pageTitle').textContent=labels[name]||name;
+  if(name==='detail')renderDetail();
+  if(name==='subjects')renderSubjects();
+  if(name==='notifications')loadNotifications();
+}
+
+function groupBySubject(records){
+  const g={};
+  records.forEach(r=>{
+    const key=r.Subject?.subject_name||'General';
+    if(!g[key])g[key]={present:0,absent:0};
+    r.status==='Present'?g[key].present++:g[key].absent++;
+  });
+  return g;
+}
+
+async function loadData(){
+  allRecords=await fetchAPI('/api/attendance');
+  const present=allRecords.filter(r=>r.status==='Present').length;
+  const absent=allRecords.length-present;
+  const pct=allRecords.length>0?Math.round(present/allRecords.length*100):0;
+
+  document.getElementById('overallPct').textContent=pct+'%';
+  document.getElementById('heroAtt').textContent=pct+'%';
+  document.getElementById('heroPresent').textContent=present;
+  document.getElementById('heroAbsent').textContent=absent;
+  const statusEl=document.getElementById('heroStatus');
+  if(pct>=85){statusEl.textContent='Excellent';statusEl.style.color='#34d399';}
+  else if(pct>=75){statusEl.textContent='Good';statusEl.style.color='#fbbf24';}
+  else{statusEl.textContent='At Risk';statusEl.style.color='#f87171';}
+
+  // Trend chart
+  const trend = await fetchAPI('/api/analytics/weekly-trend');
+  const ctx=document.getElementById('trendChart').getContext('2d');
+  new Chart(ctx,{type:'line',data:{labels:trend.map(t=>new Date(t.date).toLocaleDateString('en-US',{weekday:'short'})),datasets:[{label:'Attendance %',data:trend.map(t=>t.pct),borderColor:'#14b8a6',borderWidth:2.5,tension:0.4,pointBackgroundColor:'#0a0f1e',pointBorderColor:'#14b8a6',pointBorderWidth:2,pointRadius:4,fill:true,backgroundColor:'rgba(20,184,166,.06)'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},border:{display:false},ticks:{color:'#475569',font:{size:11}}},y:{min:0,max:100,grid:{color:'rgba(255,255,255,.04)'},border:{display:false},ticks:{color:'#475569',callback:v=>v+'%'}}}}});
+
+  // Subject summary
+  const grp=groupBySubject(allRecords);
+  const sub=document.getElementById('subSummary');
+  if(Object.keys(grp).length===0){sub.innerHTML='<p class="text-slate-600 text-sm text-center py-4">No subject data yet.</p>';return;}
+  sub.innerHTML=Object.entries(grp).slice(0,4).map(([name,d])=>{
+    const t=d.present+d.absent; const p=t>0?Math.round(d.present/t*100):0;
+    const c=p>=75?'#14b8a6':'#ef4444';
+    return `<div>
+      <div class="flex justify-between text-xs mb-1.5"><span class="font-bold text-slate-300">${name}</span><span class="font-black" style="color:${c}">${p}%</span></div>
+      <div class="h-2 bg-white/[.06] rounded-full overflow-hidden"><div class="h-full rounded-full" style="width:${p}%;background:${c}"></div></div>
+    </div>`;
+  }).join('');
+
+  // Unread notifications count
+  const notifs=await fetchAPI('/api/notifications');
+  const unread=notifs.filter(n=>!n.is_read).length;
+  if(unread>0){document.getElementById('notifBadge').textContent=unread;document.getElementById('notifBadge').classList.remove('hidden');}
+}
+
+function renderDetail(){
+  const filter=document.getElementById('detailFilter').value;
+  const data=filter==='all'?allRecords:allRecords.filter(r=>r.status===filter);
+  const sorted=[...data].sort((a,b)=>new Date(b.date)-new Date(a.date));
+  document.getElementById('detailTable').innerHTML=sorted.length===0?'<tr><td colspan="4" class="p-10 text-center text-slate-600">No records found.</td></tr>':sorted.map(r=>`
+    <tr class="tr transition-colors">
+      <td class="p-4 text-slate-400 font-semibold text-sm">${r.date}</td>
+      <td class="p-4 font-bold text-white text-sm">${r.Subject?.subject_name||'General'}</td>
+      <td class="p-4 text-center text-slate-500 text-sm">${r.hour}</td>
+      <td class="p-4 text-center"><span class="text-[11px] px-2.5 py-1 rounded-full font-black ${r.status==='Present'?'bp':'ba'}">${r.status}</span></td>
+    </tr>`).join('');
+}
+
+function renderSubjects(){
+  const grp=groupBySubject(allRecords);
+  const colors=['teal','indigo','violet','blue','emerald','orange'];
+  document.getElementById('subjectAnalysis').innerHTML=Object.keys(grp).length===0?'<div class="card p-8 text-center text-slate-600">No subject data yet.</div>':Object.entries(grp).map(([name,d],i)=>{
+    const t=d.present+d.absent; const p=t>0?Math.round(d.present/t*100):0;
+    const c=colors[i%colors.length]; const good=p>=75;
+    return `<div class="card p-6">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-4">
+          <div class="w-10 h-10 bg-${c}-500/10 rounded-xl flex items-center justify-center text-${c}-400"><i class="fa-solid fa-book"></i></div>
+          <div><p class="font-black text-white">${name}</p><p class="text-slate-500 text-xs">${t} total classes</p></div>
+        </div>
+        <span class="text-3xl font-black ${good?'text-emerald-400':'text-red-400'}">${p}%</span>
+      </div>
+      <div class="h-2 bg-white/[.06] rounded-full overflow-hidden mb-3"><div class="h-full rounded-full transition-all ${good?'bg-emerald-500':'bg-red-500'}" style="width:${p}%"></div></div>
+      <div class="flex justify-between text-xs text-slate-500 font-semibold">
+        <span>${d.present} Present</span>
+        ${!good?`<span class="text-red-400 font-black">⚠ Below 75% threshold</span>`:'<span class="text-emerald-400 font-bold">✓ Above threshold</span>'}
+        <span>${d.absent} Absent</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function loadNotifications(){
+  const data=await fetchAPI('/api/notifications');
+  const typeStyle={warning:'border-yellow-500/20 bg-yellow-500/5',info:'border-blue-500/20 bg-blue-500/5',success:'border-emerald-500/20 bg-emerald-500/5'};
+  const typeIcon={warning:'fa-triangle-exclamation text-yellow-400',info:'fa-circle-info text-blue-400',success:'fa-circle-check text-emerald-400'};
+  document.getElementById('notifList').innerHTML=data.length===0?'<div class="card p-10 text-center text-slate-600">No notifications yet.</div>':data.map(n=>`
+    <div class="border rounded-2xl p-5 flex items-start gap-4 transition-all ${typeStyle[n.type]||typeStyle.info} ${n.is_read?'opacity-50':''}">
+      <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 bg-white/5"><i class="fa-solid ${typeIcon[n.type]||typeIcon.info}"></i></div>
+      <div class="flex-1">
+        <p class="text-white font-semibold text-sm">${n.message}</p>
+        <p class="text-slate-600 text-xs mt-1">${new Date(n.created_at||n.createdAt).toLocaleDateString('en-IN')}</p>
+      </div>
+      ${!n.is_read?`<button onclick="markRead(${n.notification_id},this)" class="text-xs text-slate-500 hover:text-white transition-colors font-semibold whitespace-nowrap">Mark read</button>`:'<span class="text-xs text-slate-700 font-semibold">Read</span>'}
+    </div>`).join('');
+  document.getElementById('notifBadge').classList.add('hidden');
+}
+
+async function markRead(id,btn){
+  await fetch(`/api/notifications/${id}/read`,{method:'PUT',headers:{'Authorization':'Bearer '+localStorage.getItem('token')}});
+  btn.closest('div').classList.add('opacity-50');btn.remove();
+}
+
+async function markAllRead(){
+  await fetch('/api/notifications/read-all',{method:'PUT',headers:{'Authorization':'Bearer '+localStorage.getItem('token')}});
+  loadNotifications();
+}
+
+loadData();
+</script>
+</body>
+</html>

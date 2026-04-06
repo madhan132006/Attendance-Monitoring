@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LearnTrack | Smart Attendance & Analytics</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * {
+      font-family: 'Outfit', sans-serif;
+    }
+
+    body {
+      background-color: #030712;
+      color: #f8fafc;
+    }
+
+    @keyframes float {
+
+      0%,
+      100% {
+        transform: translateY(0) rotate(0);
+      }
+
+      50% {
+        transform: translateY(-30px) rotate(2deg);
+      }
+    }
+
+    @keyframes pulse-slow {
+
+      0%,
+      100% {
+        opacity: 0.3;
+        transform: scale(1);
+      }
+
+      50% {
+        opacity: 0.5;
+        transform: scale(1.1);
+      }
+    }
+
+    .glass-nav {
+      background: rgba(3, 7, 18, 0.7);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .gradient-text {
+      background: linear-gradient(135deg, #2dd4bf 0%, #3b82f6 50%, #8b5cf6 100%);
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .gradient-border {
+      position: relative;
+      background: rgba(15, 23, 42, 0.6);
+      border-radius: 24px;
+      z-index: 1;
+    }
+
+    .gradient-border::before {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      background: linear-gradient(135deg, rgba(45, 212, 191, 0.4), rgba(59, 130, 246, 0.4), rgba(139, 92, 246, 0.4));
+      border-radius: 25px;
+      z-index: -1;
+      padding: 1px;
+    }
+
+    .hero-blob {
+      position: absolute;
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, rgba(45, 212, 191, 0.15) 0%, rgba(59, 130, 246, 0.05) 50%, transparent 100%);
+      border-radius: 50%;
+      filter: blur(80px);
+      z-index: -1;
+    }
+
+    .animate-float {
+      animation: float 8s ease-in-out infinite;
+    }
+
+    .animate-pulse-slow {
+      animation: pulse-slow 12s ease-in-out infinite;
+    }
+
+    .glow-button {
+      transition: all 0.3s ease;
+      box-shadow: 0 0 0 rgba(45, 212, 191, 0);
+    }
+
+    .glow-button:hover {
+      box-shadow: 0 0 20px rgba(45, 212, 191, 0.4);
+      transform: translateY(-2px);
+    }
+
+    .feature-card {
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .feature-card:hover {
+      transform: translateY(-12px);
+      background: rgba(30, 41, 59, 0.4);
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    run the #protocolGuard {
+      display: none;
+      width: 100%;
+      background: #991b1b;
+      padding: 12px;
+      text-align: center;
+      position: sticky;
+      top: 0;
+      z-index: 10000;
+      font-weight: 800;
+      font-size: 13px;
+      color: white;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    #protocolGuard span {
+      opacity: 0.8;
+      font-weight: 400;
+      margin-right: 15px;
+    }
+
+    #protocolGuard a {
+      color: #facc15;
+      text-decoration: underline;
+      margin-left: 10px;
+    }
+  </style>
+</head>
+
+<body class="selection:bg-teal-500/30 selection:text-teal-200">
+
+  <!-- Floating Background Elements -->
+  <div class="hero-blob top-[-100px] right-[-100px] animate-pulse-slow"></div>
+  <div class="hero-blob bottom-[10%] left-[-100px] animate-pulse-slow" style="animation-delay: -5s;"></div>
+
+  <!-- Navigation -->
+  <nav class="fixed top-0 w-full z-50 glass-nav">
+    <div class="max-w-7xl mx-auto px-6 h-20 flex justify-between items-center">
+      <div class="flex items-center gap-3 group cursor-pointer">
+        <div
+          class="w-10 h-10 bg-gradient-to-tr from-teal-400 to-blue-500 rounded-xl flex items-center justify-center text-white shadow-lg group-hover:rotate-12 transition-transform duration-300">
+          <i class="fa-solid fa-graduation-cap text-lg"></i>
+        </div>
+        <span class="text-2xl font-black tracking-tighter text-white">Learn<span
+            class="text-teal-400">Track</span></span>
+      </div>
+
+      <div class="hidden lg:flex items-center gap-10 text-sm font-bold text-gray-400 uppercase tracking-widest">
+        <a href="#features" class="hover:text-teal-400 transition-colors">Features</a>
+        <a href="#roles" class="hover:text-teal-400 transition-colors">Portals</a>
+        <a href="#how" class="hover:text-teal-400 transition-colors">Process</a>
+      </div>
+
+      <div class="flex items-center gap-4">
+        <a href="./login.html?role=student"
+          class="hidden sm:block text-sm font-bold text-gray-300 hover:text-white transition-colors">Dashboard Login</a>
+        <a href="./login.html"
+          class="glow-button px-6 py-3 bg-teal-500 text-gray-950 font-black rounded-full text-sm uppercase tracking-wider">
+          Launch App
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="relative pt-44 pb-32 overflow-hidden px-6">
+    <div class="max-w-7xl mx-auto grid lg:grid-cols-2 gap-20 items-center">
+      <div class="relative z-10 text-center lg:text-left">
+        <div
+          class="inline-flex items-center gap-2 px-4 py-2 bg-teal-500/10 border border-teal-500/20 rounded-full text-teal-400 text-xs font-black uppercase tracking-widest mb-8">
+          <span class="relative flex h-2 w-2">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-teal-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-teal-500"></span>
+          </span>
+          Next-Gen Attendance v2.4
+        </div>
+
+        <h1 class="text-6xl lg:text-8xl font-black leading-[0.9] tracking-tighter mb-8 italic">
+          RETHINK <br />
+          <span class="gradient-text italic">ATTENDANCE.</span>
+        </h1>
+
+        <p class="text-xl text-gray-400 leading-relaxed font-medium max-w-xl mx-auto lg:mx-0 mb-10">
+          Eliminate the manual grind. Harness the power of real-time analytics to track, manage, and optimize student
+          presence with a single touch.
+        </p>
+
+        <div class="flex flex-wrap justify-center lg:justify-start gap-4">
+          <a href="login.html?role=student"
+            class="glow-button group flex items-center gap-3 px-8 py-5 bg-white text-gray-950 font-black rounded-2xl text-lg transition-transform">
+            Get Started Now
+            <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+          </a>
+          <a href="#features"
+            class="flex items-center gap-3 px-8 py-5 bg-gray-900/50 border border-white/10 text-white font-bold rounded-2xl text-lg hover:bg-gray-800 transition-colors">
+            Explore Features
+          </a>
+        </div>
+
+        <div class="mt-16 flex justify-center lg:justify-start gap-12 border-t border-white/5 pt-12">
+          <div>
+            <p class="text-4xl font-black text-white">500<span class="text-teal-400">+</span></p>
+            <p class="text-gray-500 text-xs font-bold uppercase tracking-widest mt-1">Students</p>
+          </div>
+          <div>
+            <p class="text-4xl font-black text-white">5<span class="text-blue-400">ms</span></p>
+            <p class="text-gray-500 text-xs font-bold uppercase tracking-widest mt-1">Sync Speed</p>
+          </div>
+          <div>
+            <p class="text-4xl font-black text-white">100<span class="text-purple-400">%</span></p>
+            <p class="text-gray-500 text-xs font-bold uppercase tracking-widest mt-1">Cloud Secure</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hero Visual -->
+      <div class="relative lg:block">
+        <div class="animate-float">
+          <div class="gradient-border p-4 shadow-2xl shadow-teal-500/10">
+            <img
+              src="https://images.unsplash.com/photo-1531482615713-2afd69097998?ixlib=rb-1.2.1&auto=format&fit=crop&w=1000&q=80"
+              alt="Dashboard Preview" class="rounded-[20px] filter brightness-90 grayscale-[0.2]">
+
+            <!-- Floating Data Widgets -->
+            <div
+              class="absolute top-10 -left-6 bg-gray-900/90 backdrop-blur-xl border border-white/10 p-5 rounded-2xl shadow-xl w-48 animate-float"
+              style="animation-delay: -2s;">
+              <div class="flex items-center gap-3 mb-3">
+                <div class="w-8 h-8 bg-teal-500/20 rounded-lg flex items-center justify-center text-teal-400"><i
+                    class="fa-solid fa-bolt text-sm"></i></div>
+                <p class="text-xs font-black text-white">Live Stats</p>
+              </div>
+              <p class="text-2xl font-black text-teal-400">94.2%</p>
+              <div class="h-1 bg-gray-800 rounded-full mt-2">
+                <div class="h-full bg-teal-500 rounded-full" style="width: 94%;"></div>
+              </div>
+            </div>
+
+            <div
+              class="absolute -bottom-6 -right-6 bg-gray-900/90 backdrop-blur-xl border border-white/10 p-5 rounded-2xl shadow-xl w-56 animate-float"
+              style="animation-delay: -4s;">
+              <div class="flex items-center gap-3 mb-3">
+                <div class="w-8 h-8 bg-blue-500/20 rounded-lg flex items-center justify-center text-blue-400"><i
+                    class="fa-solid fa-users text-sm"></i></div>
+                <p class="text-xs font-black text-white">Attendance</p>
+              </div>
+              <div class="flex gap-1.5 h-12 items-end">
+                <div class="flex-1 bg-blue-500/40 rounded-t-sm" style="height: 60%;"></div>
+                <div class="flex-1 bg-blue-500/60 rounded-t-sm" style="height: 80%;"></div>
+                <div class="flex-1 bg-blue-500/40 rounded-t-sm" style="height: 40%;"></div>
+                <div class="flex-1 bg-blue-500/80 rounded-t-sm" style="height: 100%;"></div>
+                <div class="flex-1 bg-blue-500/60 rounded-t-sm" style="height: 70%;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Grid -->
+  <section id="features" class="py-32 px-6 relative border-t border-white/5">
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center mb-24">
+        <p class="text-teal-400 text-sm font-black uppercase tracking-[0.3em] mb-4">Core Capabilities</p>
+        <h2 class="text-5xl lg:text-6xl font-black text-white mb-6">Designed for Excellence</h2>
+        <p class="text-gray-500 text-lg max-w-2xl mx-auto">Modern features that transform administrative overhead into
+          meaningful insights.</p>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-8">
+        <div class="feature-card bg-gray-900/30 border border-white/5 p-10 rounded-[32px] space-y-6">
+          <div
+            class="w-14 h-14 bg-teal-500/10 border border-teal-500/20 rounded-2xl flex items-center justify-center text-teal-400 text-2xl">
+            <i class="fa-solid fa-chart-pie"></i>
+          </div>
+          <h3 class="text-2xl font-black text-white">Deep Analytics</h3>
+          <p class="text-gray-500 leading-relaxed font-medium">Beautiful visualizations for department-level and
+            student-level trends. Identify bottlenecks instantly.</p>
+        </div>
+
+        <div class="feature-card bg-gray-900/30 border border-white/5 p-10 rounded-[32px] space-y-6">
+          <div
+            class="w-14 h-14 bg-blue-500/10 border border-blue-500/20 rounded-2xl flex items-center justify-center text-blue-400 text-2xl">
+            <i class="fa-solid fa-lock"></i>
+          </div>
+          <h3 class="text-2xl font-black text-white">Hybrid Security</h3>
+          <p class="text-gray-500 leading-relaxed font-medium">JWT-based role authentication ensuring students only see
+            results and faculty only manage their classes.</p>
+        </div>
+
+        <div class="feature-card bg-gray-900/30 border border-white/5 p-10 rounded-[32px] space-y-6">
+          <div
+            class="w-14 h-14 bg-purple-500/10 border border-purple-500/20 rounded-2xl flex items-center justify-center text-purple-400 text-2xl">
+            <i class="fa-solid fa-cloud-bolt"></i>
+          </div>
+          <h3 class="text-2xl font-black text-white">Instant Sync</h3>
+          <p class="text-gray-500 leading-relaxed font-medium">Lightning fast database updates mean zero delay between
+            marking and dashboard updates.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Portals -->
+  <section id="roles" class="py-32 px-6 bg-gradient-to-b from-gray-900/20 to-gray-950">
+    <div class="max-w-7xl mx-auto">
+      <div class="grid lg:grid-cols-3 gap-8">
+        <!-- Admin -->
+        <div
+          class="group relative overflow-hidden bg-gray-900 border border-white/5 p-10 rounded-[40px] hover:border-teal-500/30 transition-all duration-500">
+          <div
+            class="absolute -top-10 -right-10 w-40 h-40 bg-teal-500/10 rounded-full group-hover:scale-150 transition-transform duration-700">
+          </div>
+          <div
+            class="w-16 h-16 bg-teal-500/20 rounded-2xl flex items-center justify-center text-teal-400 text-3xl mb-8"><i
+              class="fa-solid fa-user-shield"></i></div>
+          <h3 class="text-3xl font-black text-white mb-4">ADMIN</h3>
+          <p class="text-gray-500 font-medium mb-8">Ultimate control. Oversee all departments, manage records, and
+            analyze campus-wide attendance stats.</p>
+          <a href="login.html?role=admin"
+            class="flex items-center gap-3 text-teal-400 font-black uppercase text-xs tracking-widest hover:gap-5 transition-all">Enter
+            Portal <i class="fa-solid fa-chevron-right"></i></a>
+        </div>
+
+        <!-- Faculty -->
+        <div
+          class="group relative overflow-hidden bg-gray-900 border border-white/5 p-10 rounded-[40px] hover:border-blue-500/30 transition-all duration-500">
+          <div
+            class="absolute -top-10 -right-10 w-40 h-40 bg-blue-500/10 rounded-full group-hover:scale-150 transition-transform duration-700">
+          </div>
+          <div
+            class="w-16 h-16 bg-blue-500/20 rounded-2xl flex items-center justify-center text-blue-400 text-3xl mb-8"><i
+              class="fa-solid fa-chalkboard-user"></i></div>
+          <h3 class="text-3xl font-black text-white mb-4">FACULTY</h3>
+          <p class="text-gray-500 font-medium mb-8">Efficiency redefined. Mark attendance in seconds, manage subject
+            rosters, and view student history.</p>
+          <a href="login.html?role=faculty"
+            class="flex items-center gap-3 text-blue-400 font-black uppercase text-xs tracking-widest hover:gap-5 transition-all">Enter
+            Portal <i class="fa-solid fa-chevron-right"></i></a>
+        </div>
+
+        <!-- Student -->
+        <div
+          class="group relative overflow-hidden bg-gray-900 border border-white/5 p-10 rounded-[40px] hover:border-purple-500/30 transition-all duration-500">
+          <div
+            class="absolute -top-10 -right-10 w-40 h-40 bg-purple-500/10 rounded-full group-hover:scale-150 transition-transform duration-700">
+          </div>
+          <div
+            class="w-16 h-16 bg-purple-500/20 rounded-2xl flex items-center justify-center text-purple-400 text-3xl mb-8">
+            <i class="fa-solid fa-id-card"></i>
+          </div>
+          <h3 class="text-3xl font-black text-white mb-4">STUDENT</h3>
+          <p class="text-gray-500 font-medium mb-8">Stay on track. View your percentages, receive low-attendance alerts,
+            and monitor progress.</p>
+          <a href="login.html?role=student"
+            class="flex items-center gap-3 text-purple-400 font-black uppercase text-xs tracking-widest hover:gap-5 transition-all">Enter
+            Portal <i class="fa-solid fa-chevron-right"></i></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Final CTA -->
+  <section class="py-32 px-6 text-center relative overflow-hidden">
+    <div
+      class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[400px] bg-teal-500/10 filter blur-[120px] rounded-full z-[-1]">
+    </div>
+    <div class="max-w-3xl mx-auto">
+      <h2 class="text-5xl lg:text-7xl font-black text-white mb-8 tracking-tighter italic uppercase">Ready to <br />
+        <span class="gradient-text italic">OPTIMIZE?</span>
+      </h2>
+      <p class="text-xl text-gray-400 mb-12 font-medium">Join hundreds of classrooms already using LearnTrack to stay
+        ahead.</p>
+      <a href="login.html?role=student"
+        class="glow-button px-12 py-6 bg-teal-500 text-gray-950 font-black rounded-3xl text-xl uppercase tracking-widest active:scale-95">
+        Get Started Now
+      </a>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="py-16 px-6 border-t border-white/5 text-center">
+    <div class="max-w-7xl mx-auto">
+      <div class="flex flex-col md:flex-row justify-between items-center gap-8 mb-12">
+        <div class="flex items-center gap-3">
+          <div
+            class="w-8 h-8 bg-gradient-to-tr from-teal-400 to-blue-500 rounded-lg flex items-center justify-center text-white">
+            <i class="fa-solid fa-graduation-cap text-sm"></i>
+          </div>
+          <span class="text-xl font-black text-white">LearnTrack</span>
+        </div>
+        <div class="flex gap-10 text-gray-500 text-sm font-bold uppercase tracking-widest">
+          <a href="#" class="hover:text-white transition-colors">Privacy</a>
+          <a href="#" class="hover:text-white transition-colors">Contact</a>
+          <a href="login.html?role=student" class="hover:text-white transition-colors">App Login</a>
+        </div>
+      </div>
+      <p class="text-gray-700 text-sm font-semibold tracking-wide uppercase">© 2026 LearnTrack Systems. All Rights
+        Reserved.</p>
+    </div>
+  </footer>ela
+
+  <!-- PROTOCOL GUARD (Subtle Warning Bar) -->
+  <div id="protocolGuard">
+    <span>⚠️ PORTAL INACTIVE: Opening as a local file.</span> Authentication will only work via: <a
+      href="http://localhost:5000/index.html">http://localhost:5000/index.html</a>
+  </div>
+
+  <script>
+    if (window.location.protocol === 'file:') {
+      console.warn('Redirecting to server home...');
+      window.location.replace('http://localhost:5000/index.html');
+    }
+  </script>
+</body>
+
+</html>

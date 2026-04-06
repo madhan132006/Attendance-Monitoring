@@ -1,0 +1,10 @@
+{
+  "name": "student-attendance-monitoring-root",
+  "version": "1.0.0",
+  "description": "Root package to manage backend and frontend",
+  "scripts": {
+    "start": "cd backend && node server.js",
+    "backend": "cd backend && node server.js",
+    "install-all": "cd backend && npm install"
+  }
+}

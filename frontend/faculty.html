@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Faculty Portal – LearnTrack</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <style>
+    :root { --p: #14b8a6; --s: #6366f1; --a: #8b5cf6; --bg: #030712; --card: rgba(17, 24, 39, 0.4); }
+    body { background-color: var(--bg); background-image: radial-gradient(circle at 50% -20%, #1e1b4b 0%, transparent 60%); color: #f1f5f9; min-height: 100vh; }
+    .sidebar { background: rgba(3, 7, 18, 0.4); backdrop-filter: blur(25px); border-right: 1px solid rgba(255,255,255,0.05); }
+    .card { background: var(--card); backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.06); border-radius: 24px; transition: all 0.5s cubic-bezier(0.19, 1, 0.22, 1); }
+    .card:hover { transform: translateY(-8px) scale(1.005); border-color: rgba(99, 102, 241, 0.3); box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.5), 0 0 40px -10px rgba(99, 102, 241, 0.1); }
+    .nav-item { display:flex; align-items:center; gap:12px; padding:12px 18px; border-radius:14px; font-weight:700; font-size:13px; color:#64748b; transition:all 0.3s; cursor:pointer; text-transform: uppercase; letter-spacing: 0.05em; }
+    .nav-item:hover { background:rgba(255,255,255,0.03); color:#f1f5f9; }
+    .nav-item.active { background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(139, 92, 246, 0.1)); color: #a5b4fc; border-left: 3px solid #6366f1; box-shadow: inset 10px 0 20px -10px rgba(99, 102, 241, 0.2); }
+    .nav-item .icon { width:18px; text-align:center; flex-shrink:0; transition: transform 0.3s; }
+    .nav-item.active .icon { transform: scale(1.2); }
+    .tr:hover { background:rgba(255,255,255,0.02); }
+    .bp { background:rgba(16,185,129,0.12); color:#34d399; border:1px solid rgba(16,185,129,0.2); font-weight: 800; border-radius: 8px; padding: 2px 10px; }
+    .ba { background:rgba(239,68,68,0.12); color:#f87171; border:1px solid rgba(239,68,68,0.2); font-weight: 800; border-radius: 8px; padding: 2px 10px; }
+    
+    /* HIGH-CONTRAST FORM OVERRIDES */
+    .swal2-input, .swal2-select { 
+      background: #ffffff !important; 
+      color: #000000 !important; 
+      border: 2px solid #e2e8f0 !important; 
+      border-radius: 12px !important; 
+      font-weight: 700 !important;
+    }
+    .swal2-label { color: #64748b !important; font-weight: 800 !important; text-transform: uppercase; font-size: 10px !important; }
+
+    ::-webkit-scrollbar{width:4px}::-webkit-scrollbar-thumb{background:#1e293b;border-radius:4px}
+  </style>
+</head>
+<body class="flex h-screen overflow-hidden">
+<aside class="sidebar w-60 flex flex-col flex-shrink-0">
+  <div class="p-5 border-b border-white/5 flex items-center gap-3">
+    <div class="w-9 h-9 bg-gradient-to-br from-indigo-400 to-violet-500 rounded-xl flex items-center justify-center text-white flex-shrink-0"><i class="fa-solid fa-chalkboard-user text-sm"></i></div>
+    <div><p class="font-black text-white text-sm">LearnTrack</p><p class="text-indigo-400 text-[10px] font-bold uppercase tracking-widest">Faculty</p></div>
+  </div>
+  <div class="px-4 py-3 border-b border-white/5">
+    <div class="bg-white/[.04] rounded-xl p-3 flex items-center gap-3">
+      <div class="w-9 h-9 bg-gradient-to-br from-indigo-500 to-violet-600 rounded-lg flex items-center justify-center font-black text-sm flex-shrink-0" id="facAvatar">F</div>
+      <div class="min-w-0"><p class="text-white font-bold text-sm truncate" id="facName">Faculty</p><p class="text-slate-500 text-xs">Faculty Member</p></div>
+    </div>
+  </div>
+  <nav class="flex-1 p-3 space-y-0.5 overflow-y-auto">
+    <div class="nav-item active" onclick="showTab('dashboard',this)"><i class="fa-solid fa-gauge icon"></i>Dashboard</div>
+    <div class="nav-item" onclick="showTab('mark',this)"><i class="fa-solid fa-list-check icon"></i>Mark Attendance</div>
+    <div class="nav-item" onclick="showTab('history',this)"><i class="fa-solid fa-table-list icon"></i>Attendance History</div>
+    <div class="nav-item" onclick="showTab('analytics',this)"><i class="fa-solid fa-chart-pie icon"></i>Subject Analytics</div>
+    <div class="nav-item" onclick="showTab('low',this)"><i class="fa-solid fa-triangle-exclamation icon"></i>Low Attendance</div>
+    <div class="nav-item" onclick="showTab('reports',this)"><i class="fa-solid fa-file-export icon"></i>Download Reports</div>
+  </nav>
+  <div class="p-3 border-t border-white/5">
+    <div class="nav-item text-red-500 hover:!bg-red-500/10" onclick="logout()"><i class="fa-solid fa-right-from-bracket icon"></i>Logout</div>
+  </div>
+</aside>
+
+<main class="flex-1 flex flex-col overflow-hidden">
+  <header class="bg-[#0a0f1e]/80 backdrop-blur border-b border-white/5 px-8 py-4 flex justify-between items-center flex-shrink-0">
+    <div><h1 class="text-lg font-black text-white" id="pageTitle">Faculty Dashboard</h1><p class="text-slate-500 text-xs mt-0.5" id="pageDate"></p></div>
+    <span class="text-xs text-indigo-400 font-bold bg-indigo-500/10 border border-indigo-500/20 px-3 py-1.5 rounded-full flex items-center gap-2"><span class="w-1.5 h-1.5 bg-indigo-400 rounded-full animate-pulse"></span>Live</span>
+  </header>
+
+  <div class="flex-1 overflow-auto p-8">
+
+    <!-- DASHBOARD -->
+    <div id="tab-dashboard">
+      <div class="grid grid-cols-3 gap-5 mb-8">
+        <div class="card p-6"><div class="w-10 h-10 bg-indigo-500/10 rounded-xl flex items-center justify-center text-indigo-400 text-lg mb-4"><i class="fa-solid fa-book-open"></i></div><p class="text-3xl font-black text-white" id="d-subjects">--</p><p class="text-slate-500 text-sm mt-1">My Subjects</p></div>
+        <div class="card p-6"><div class="w-10 h-10 bg-emerald-500/10 rounded-xl flex items-center justify-center text-emerald-400 text-lg mb-4"><i class="fa-solid fa-calendar-check"></i></div><p class="text-3xl font-black text-white" id="d-records">--</p><p class="text-slate-500 text-sm mt-1">Total Records</p></div>
+        <div class="card p-6"><div class="w-10 h-10 bg-red-500/10 rounded-xl flex items-center justify-center text-red-400 text-lg mb-4"><i class="fa-solid fa-triangle-exclamation"></i></div><p class="text-3xl font-black text-red-400" id="d-low">--</p><p class="text-slate-500 text-sm mt-1">Low Attendance</p></div>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Recent Submissions -->
+        <div class="card p-6">
+          <h3 class="font-black text-sm text-white mb-4 flex items-center gap-2"><i class="fa-solid fa-clock-rotate-left text-indigo-400"></i>Recent Submissions</h3>
+          <div id="recentRecs" class="space-y-3 min-h-[200px]"></div>
+        </div>
+        <!-- Low Attendance Watchlist -->
+        <div class="card p-6 border-red-500/20 bg-red-500/[0.02]">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-black text-sm text-white flex items-center gap-2"><i class="fa-solid fa-triangle-exclamation text-red-400"></i>Low Attendance Watchlist</h3>
+            <span class="text-[10px] font-black px-2 py-1 bg-red-500/10 text-red-400 rounded-lg uppercase tracking-tighter">Below 75%</span>
+          </div>
+          <div id="lowWatchlist" class="space-y-3 min-h-[200px]"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MARK ATTENDANCE -->
+    <div id="tab-mark" class="hidden">
+      <div class="card p-6 mb-6">
+        <h3 class="font-black text-sm text-white mb-4">Select Class</h3>
+        <div class="grid grid-cols-4 gap-4">
+          <div><label class="text-xs text-slate-500 font-bold block mb-2">Subject</label>
+            <select id="markSubject" class="w-full bg-white/5 border border-white/10 text-slate-300 text-sm rounded-xl px-3 py-2.5 outline-none focus:border-indigo-500/50"><option value="">-- Select --</option></select></div>
+          <div><label class="text-xs text-slate-500 font-bold block mb-2">Date</label>
+            <input type="date" id="markDate" class="w-full bg-white/5 border border-white/10 text-slate-300 text-sm rounded-xl px-3 py-2.5 outline-none"></div>
+          <div><label class="text-xs text-slate-500 font-bold block mb-2">Hour</label>
+            <select id="markHour" class="w-full bg-white/5 border border-white/10 text-slate-300 text-sm rounded-xl px-3 py-2.5 outline-none">
+              <option value="1">Hour 1</option><option value="2">Hour 2</option><option value="3">Hour 3</option><option value="4">Hour 4</option><option value="5">Hour 5</option>
+            </select></div>
+          <div class="flex items-end"><button onclick="loadRoster()" class="w-full py-2.5 bg-indigo-500 text-white font-black rounded-xl text-sm hover:-translate-y-0.5 transition-transform">Load Roster</button></div>
+        </div>
+      </div>
+
+      <div class="card overflow-hidden">
+        <div class="p-4 border-b border-white/5 flex items-center justify-between">
+          <div class="flex items-center gap-4">
+            <h3 class="font-black text-sm text-white">Class Roster</h3>
+            <div class="text-xs font-bold flex gap-3">
+              <span class="text-emerald-400"><span id="pCount">0</span> Present</span>
+              <span class="text-red-400"><span id="aCount">0</span> Absent</span>
+              <span class="text-slate-500"><span id="tCount">0</span> Total</span>
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="markAll('Present')" class="text-xs px-3 py-1.5 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded-lg font-bold">✓ All Present</button>
+            <button onclick="markAll('Absent')" class="text-xs px-3 py-1.5 bg-red-500/10 text-red-400 border border-red-500/20 rounded-lg font-bold">✗ All Absent</button>
+          </div>
+        </div>
+        <table class="w-full text-sm">
+          <thead><tr class="border-b border-white/5 text-slate-600 text-[11px] uppercase tracking-wider font-black">
+            <th class="p-4 text-left">#</th><th class="p-4 text-left">Student</th><th class="p-4 text-center">Status</th><th class="p-4 text-center">Toggle</th>
+          </tr></thead>
+          <tbody id="rosterTable" class="divide-y divide-white/[.035]">
+            <tr><td colspan="4" class="p-10 text-center text-slate-600">Select subject and click Load Roster.</td></tr>
+          </tbody>
+        </table>
+        <div class="p-5 border-t border-white/5 flex justify-end">
+          <button onclick="submitAttendance()" class="flex items-center gap-2 px-6 py-3 bg-indigo-500 text-white font-black rounded-xl text-sm hover:-translate-y-0.5 transition-transform">
+            <i class="fa-solid fa-paper-plane"></i> Submit Attendance
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- HISTORY -->
+    <div id="tab-history" class="hidden">
+      <div class="flex justify-between items-center mb-6">
+        <h2 class="text-xl font-black">Attendance History</h2>
+        <div class="flex gap-3">
+          <input type="date" id="histDate" class="bg-white/5 border border-white/10 text-slate-300 text-sm rounded-xl px-3 py-2 outline-none">
+          <button onclick="loadHistory()" class="px-4 py-2 bg-indigo-500 text-white font-black rounded-xl text-sm">Filter</button>
+        </div>
+      </div>
+      <div class="card overflow-hidden">
+        <table class="w-full text-sm">
+          <thead><tr class="border-b border-white/5 text-slate-600 text-[11px] uppercase tracking-wider font-black">
+            <th class="p-4 text-left">Student</th><th class="p-4 text-left">Subject</th><th class="p-4 text-left">Date</th><th class="p-4 text-center">Hr</th><th class="p-4 text-center">Status</th><th class="p-4 text-center">Edit</th>
+          </tr></thead>
+          <tbody id="historyTable" class="divide-y divide-white/[.035]">
+            <tr><td colspan="6" class="p-10 text-center text-slate-600">Click Filter to load records.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ANALYTICS TAB -->
+    <div id="tab-analytics" class="hidden">
+      <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
+        <div><h2 class="text-2xl font-black text-white">Subject Intelligence</h2><p class="text-slate-500 text-xs mt-1 uppercase tracking-widest font-bold">In-depth Academic Participation Analytics</p></div>
+        <div class="flex gap-2"><div class="px-4 py-2 bg-teal-500/10 border border-teal-500/20 rounded-xl text-teal-400 text-xs font-black"><i class="fa-solid fa-graduation-cap mr-2"></i>Faculty Insights Active</div></div>
+      </div>
+
+      <!-- 2-Day Focus Row -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+        <div class="card p-6 bg-gradient-to-br from-indigo-500/10 to-transparent border border-indigo-500/20">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-xs font-black text-indigo-300 uppercase tracking-widest">Yesterday's Outreach</h3>
+            <span class="text-[10px] text-slate-500 font-bold">HISTORIC</span>
+          </div>
+          <div class="flex items-baseline gap-2"><p id="p-yesterday" class="text-3xl font-black text-white">--%</p><p class="text-slate-500 text-[10px] font-bold uppercase">Avg. Presence</p></div>
+        </div>
+        <div class="card p-6 border border-teal-500/20 bg-teal-500/5 relative overflow-hidden group">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-xs font-black text-teal-400 uppercase tracking-widest">Today's Active Momentum</h3>
+            <div id="m-indicator" class="w-8 h-8 rounded-lg flex items-center justify-center text-xs">--</div>
+          </div>
+          <div class="flex items-baseline gap-2"><p id="p-today" class="text-3xl font-black text-white">--%</p><p id="p-delta" class="text-xs font-black">--</p></div>
+          <div class="h-1 w-full bg-slate-800 rounded-full mt-4 overflow-hidden"><div id="p-bar" class="h-full bg-teal-500" style="width:0%"></div></div>
+        </div>
+      </div>
+
+      <div class="grid lg:grid-cols-3 gap-6 mb-8">
+        <div class="card p-6 lg:col-span-2 relative overflow-hidden group">
+          <div class="absolute -right-10 -top-10 w-40 h-40 bg-indigo-500/5 rounded-full blur-3xl group-hover:bg-indigo-500/10 transition-colors"></div>
+          <h3 class="font-black text-sm text-white mb-6 flex items-center gap-2"><i class="fa-solid fa-chart-column text-indigo-400"></i> Subject Performance (%)</h3>
+          <div class="h-64"><canvas id="facultySubjectChart"></canvas></div>
+        </div>
+        <div class="card p-8 flex flex-col items-center justify-center text-center space-y-6 bg-gradient-to-br from-teal-500/5 to-transparent">
+          <div class="w-16 h-16 bg-teal-500/10 rounded-2xl flex items-center justify-center text-teal-400 text-3xl shadow-lg shadow-teal-500/5">
+            <i class="fa-solid fa-award"></i>
+          </div>
+          <div>
+            <h4 class="font-black text-white uppercase tracking-widest text-xs">Top Performing Subject</h4>
+            <p id="topSubject" class="text-white text-lg font-black mt-2">--</p>
+            <p class="text-slate-500 text-xs mt-2 leading-relaxed">This subject shows the most consistent student engagement across all recorded sessions.</p>
+          </div>
+          <div class="w-full pt-6 border-t border-white/5"><div class="flex justify-between items-center text-[10px] font-black text-slate-500 uppercase"><span>System Reliability</span><span>100%</span></div><div class="h-1 w-full bg-slate-800 rounded-full mt-2"><div class="h-full bg-teal-500 w-full"></div></div></div>
+        </div>
+      </div>
+
+      <!-- Subject Cards Grid -->
+      <div id="subjectCards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mb-8"></div>
+
+      <!-- NEW: Daily Session Feed -->
+      <div class="mt-8">
+        <h3 class="font-black text-sm text-white mb-6 flex items-center gap-2"><i class="fa-solid fa-clipboard-list text-teal-400"></i> Today's Detailed Session Ledger</h3>
+        <div class="card overflow-hidden">
+          <table class="w-full text-sm">
+            <thead><tr class="border-b border-white/5 text-slate-600 text-[11px] uppercase tracking-wider font-black">
+              <th class="p-4 text-left">Student</th><th class="p-4 text-left">Subject</th><th class="p-4 text-center">Status</th><th class="p-4 text-right">Time</th>
+            </tr></thead>
+            <tbody id="dailyFeed" class="divide-y divide-white/[.02]">
+              <tr><td colspan="4" class="p-10 text-center text-slate-600">Loading today's sessions...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- LOW ATTENDANCE -->
+    <div id="tab-low" class="hidden">
+      <h2 class="text-xl font-black mb-6">Low Attendance <span class="text-red-400">(Below 75%)</span></h2>
+      <div class="card overflow-hidden">
+        <table class="w-full text-sm">
+          <thead><tr class="border-b border-white/5 text-slate-600 text-[11px] uppercase tracking-wider font-black">
+            <th class="p-4 text-left">Student</th><th class="p-4 text-left">Register No</th><th class="p-4 text-left">Email</th><th class="p-4 text-center">Present</th><th class="p-4 text-center">Total</th><th class="p-4 text-center">%</th>
+          </tr></thead>
+          <tbody id="lowTable" class="divide-y divide-white/[.035]"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- REPORTS -->
+    <div id="tab-reports" class="hidden">
+      <h2 class="text-xl font-black mb-6">Download Reports</h2>
+      <div class="grid md:grid-cols-2 gap-6 max-w-xl">
+        <div class="card p-8 text-center space-y-4 hover:border-emerald-500/30 transition-colors">
+          <div class="w-14 h-14 bg-emerald-500/10 rounded-2xl flex items-center justify-center text-emerald-400 text-3xl mx-auto"><i class="fa-solid fa-file-excel"></i></div>
+          <div><h3 class="text-base font-black text-white">Excel Export</h3><p class="text-slate-500 text-xs mt-1">Full attendance data in .xlsx format</p></div>
+          <button onclick="downloadFile('/api/reports/excel', 'attendance_report.xlsx')" class="inline-flex items-center gap-2 px-6 py-2.5 bg-emerald-500 text-gray-900 font-black rounded-xl text-sm hover:-translate-y-0.5 transition-transform"><i class="fa-solid fa-download"></i> Download</button>
+        </div>
+        <div class="card p-8 text-center space-y-4 hover:border-red-500/30 transition-colors">
+          <div class="w-14 h-14 bg-red-500/10 rounded-2xl flex items-center justify-center text-red-400 text-3xl mx-auto"><i class="fa-solid fa-file-pdf"></i></div>
+          <div><h3 class="text-base font-black text-white">PDF Report</h3><p class="text-slate-500 text-xs mt-1">Formatted printable attendance document</p></div>
+          <button onclick="downloadFile('/api/reports/pdf', 'attendance_report.pdf')" class="inline-flex items-center gap-2 px-6 py-2.5 bg-red-500 text-white font-black rounded-xl text-sm hover:-translate-y-0.5 transition-transform"><i class="fa-solid fa-download"></i> Download</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<script src="app.js"></script>
+<script>
+const user = JSON.parse(localStorage.getItem('user')||'null');
+if(!user||user.role!=='faculty') window.location.replace(PAGE_BASE + 'index.html');
+document.getElementById('facName').textContent=user?.name||'Faculty';
+document.getElementById('facAvatar').textContent=(user?.name||'F').charAt(0).toUpperCase();
+document.getElementById('pageDate').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+document.getElementById('markDate').valueAsDate=new Date();
+document.getElementById('histDate').valueAsDate=new Date();
+
+const TABS=['dashboard','mark','history','analytics','low','reports'];
+let students=[];
+
+function showTab(name,el){
+  TABS.forEach(t=>document.getElementById('tab-'+t)?.classList.add('hidden'));
+  document.getElementById('tab-'+name)?.classList.remove('hidden');
+  document.querySelectorAll('.nav-item').forEach(l=>l.classList.remove('active'));
+  if(el)el.classList.add('active');
+  const labels={dashboard:'Faculty Dashboard',mark:'Mark Attendance',history:'Attendance History',analytics:'Subject Analytics',low:'Low Attendance',reports:'Download Reports'};
+  document.getElementById('pageTitle').textContent=labels[name]||name;
+  if(name==='history')loadHistory();
+  if(name==='analytics')loadFacultyAnalytics();
+  if(name==='low')loadLow();
+}
+
+const h=()=>({'Content-Type':'application/json','Authorization':'Bearer '+localStorage.getItem('token')});
+const av=(name,c='indigo')=>`<div class="w-8 h-8 bg-${c}-500/15 rounded-lg flex items-center justify-center text-${c}-400 font-black text-sm flex-shrink-0">${(name||'?').charAt(0)}</div>`;
+const bdg=(s)=>`<span class="text-[11px] px-2.5 py-1 rounded-full font-black ${s==='Present'?'bp':'ba'}">${s}</span>`;
+
+async function loadDashboard(){
+  const subjects=await fetchAPI('/api/subjects');
+  const records=await fetchAPI('/api/attendance');
+  const low=await fetchAPI('/api/analytics/low-attendance');
+  document.getElementById('d-subjects').textContent=subjects.length;
+  document.getElementById('d-records').textContent=records.length;
+  document.getElementById('d-low').textContent=low.length;
+  const sel=document.getElementById('markSubject');
+  subjects.forEach(s=>{if(![...sel.options].some(o=>o.value==s.subject_id)){const o=document.createElement('option');o.value=s.subject_id;o.textContent=s.subject_name;sel.appendChild(o);}});
+  
+  // Recent Records
+  const recent=document.getElementById('recentRecs');
+  const latest=records.slice(0,5);
+  recent.innerHTML=latest.length===0?'<p class="text-slate-600 text-sm text-center py-10 italic">No records submitted today.</p>':latest.map(r=>`
+    <div class="flex items-center gap-3 p-3 bg-white/[.01] border border-white/[.03] rounded-xl hover:border-indigo-500/20 transition-all">
+      ${av(r.Student?.name)}
+      <div class="flex-1 min-w-0"><p class="text-sm font-bold text-white truncate">${r.Student?.name||'?'}</p><p class="text-[10px] text-slate-500 uppercase font-black tracking-tighter">${r.Subject?.subject_name||'?'} · Hr ${r.hour}</p></div>
+      ${bdg(r.status)}
+    </div>`).join('');
+
+  // Low Attendance watchlist
+  const watchlist=document.getElementById('lowWatchlist');
+  const topLow=low.slice(0,5);
+  watchlist.innerHTML=topLow.length===0?'<p class="text-slate-600 text-sm text-center py-10 italic">All students above threshold.</p>':topLow.map(s=>`
+    <div class="flex items-center gap-3 p-3 bg-red-500/[.01] border border-red-500/10 rounded-xl hover:border-red-500/30 transition-all">
+      ${av(s.name, 'red')}
+      <div class="flex-1 min-w-0">
+        <div class="flex justify-between items-center mb-1"><p class="text-sm font-bold text-white truncate">${s.name}</p><span class="text-xs font-black text-red-400">${s.pct}%</span></div>
+        <div class="w-full bg-slate-800 h-1 rounded-full overflow-hidden"><div class="h-full bg-red-500" style="width:${s.pct}%"></div></div>
+      </div>
+    </div>`).join('');
+}
+
+async function loadRoster(){
+  students=await fetchAPI('/api/students');
+  students.forEach(s=>s.currentStatus='Present');
+  renderRoster();
+}
+
+function renderRoster(){
+  updateCounts();
+  const tb=document.getElementById('rosterTable');
+  if(!students.length){tb.innerHTML='<tr><td colspan="4" class="p-10 text-center text-slate-600">No students found.</td></tr>';return;}
+  tb.innerHTML=students.map((s,i)=>`
+    <tr class="tr transition-colors">
+      <td class="p-4 text-slate-600 font-mono text-xs">${String(i+1).padStart(2,'0')}</td>
+      <td class="p-4"><div class="flex items-center gap-3">${av(s.name)}<p class="font-bold text-white text-sm">${s.name}</p></div></td>
+      <td class="p-4 text-center">${bdg(s.currentStatus)}</td>
+      <td class="p-4 text-center">
+        <button onclick="toggle(${s.student_id})" class="relative w-11 h-6 rounded-full transition-all ${s.currentStatus==='Present'?'bg-green-500':'bg-slate-700'}">
+          <span class="absolute top-0.5 ${s.currentStatus==='Present'?'right-0.5':'left-0.5'} w-5 h-5 bg-white rounded-full shadow transition-all"></span>
+        </button>
+      </td>
+    </tr>`).join('');
+}
+
+function toggle(id){const s=students.find(x=>x.student_id===id);s.currentStatus=s.currentStatus==='Present'?'Absent':'Present';renderRoster();}
+function markAll(st){students.forEach(s=>s.currentStatus=st);renderRoster();}
+function updateCounts(){
+  const p=students.filter(s=>s.currentStatus==='Present').length;
+  document.getElementById('pCount').textContent=p;
+  document.getElementById('aCount').textContent=students.length-p;
+  document.getElementById('tCount').textContent=students.length;
+}
+
+async function submitAttendance(){
+  const subjectId=parseInt(document.getElementById('markSubject').value)||null;
+  if(!subjectId)return Swal.fire({icon:'warning',title:'Selection Required',text:'Please choose a SUBJECT before submitting!',background:'#0f172a',color:'#f1f5f9',confirmButtonColor:'#6366f1'});
+  if(!students.length)return Swal.fire({icon:'warning',title:'No Roster',text:'Load a roster first.',background:'#0f172a',color:'#f1f5f9',confirmButtonColor:'#6366f1'});
+  
+  const date=document.getElementById('markDate').value;
+  const hour=parseInt(document.getElementById('markHour').value)||1;
+  const entries=students.map(s=>({student_id:s.student_id,subject_id:subjectId,status:s.currentStatus}));
+  
+  try{
+    const r=await fetch('/api/attendance/mark',{method:'POST',headers:{...h()},body:JSON.stringify({entries,date,hour})});
+    const d=await r.json();
+    if(!r.ok) throw new Error(d.error);
+    Swal.fire({icon:'success',title:'Submitted!',text:d.message,background:'#0f172a',color:'#f1f5f9',confirmButtonColor:'#6366f1',showConfirmButton:false,timer:2000});
+    loadDashboard(); // REFRESH THE DASHBOARD
+  }catch(e){Swal.fire({icon:'error',title:'Submission Error',text:e.message,background:'#0f172a',color:'#f1f5f9'});}
+}
+
+async function loadHistory(){
+  const date=document.getElementById('histDate').value;
+  const url=date?`/api/attendance?date=${date}`:'/api/attendance';
+  const data=await fetchAPI(url);
+  document.getElementById('historyTable').innerHTML=data.length===0?'<tr><td colspan="6" class="p-10 text-center text-slate-600">No records found.</td></tr>':data.map(r=>`
+    <tr class="tr transition-colors">
+      <td class="p-4"><div class="flex items-center gap-3">${av(r.Student?.name)}<p class="font-bold text-white text-sm">${r.Student?.name||'?'}</p></div></td>
+      <td class="p-4 text-slate-400 text-sm">${r.Subject?.subject_name||'?'}</td>
+      <td class="p-4 text-slate-400 text-sm">${r.date}</td>
+      <td class="p-4 text-center text-slate-500 text-sm">${r.hour}</td>
+      <td class="p-4 text-center">${bdg(r.status)}</td>
+      <td class="p-4 text-center"><button onclick="editRecord(${r.attendance_id},'${r.status}')" class="text-xs px-3 py-1.5 bg-indigo-500/10 text-indigo-400 rounded-lg font-bold border border-indigo-500/20">Edit</button></td>
+    </tr>`).join('');
+}
+
+async function editRecord(id,cur){
+  const{value}=await Swal.fire({background:'#0f172a',color:'#f1f5f9',title:'<span style="font-weight:900">Edit Status</span>',html:`<select id="es" class="swal2-input"><option value="Present" ${cur==='Present'?'selected':''}>Present</option><option value="Absent" ${cur==='Absent'?'selected':''}>Absent</option></select>`,confirmButtonColor:'#6366f1',confirmButtonText:'Update',showCancelButton:true,cancelButtonColor:'#1e293b',preConfirm:()=>document.getElementById('es').value});
+  if(value){
+    const res = await fetch(`/api/attendance/${id}`,{method:'PUT',headers:{...h()},body:JSON.stringify({status:value})});
+    if(res.ok) {
+      Swal.fire({icon:'success',title:'Updated!',background:'#0f172a',color:'#f1f5f9',timer:1000,showConfirmButton:false});
+      loadHistory();
+      loadDashboard();
+    } else {
+      const err = await res.json();
+      Swal.fire({icon:'error',title:'Update Failed',text:err.error,background:'#0f172a',color:'#f1f5f9'});
+    }
+  }
+}
+
+async function loadLow(){
+  const data=await fetchAPI('/api/analytics/low-attendance');
+  document.getElementById('lowTable').innerHTML=data.length===0?'<tr><td colspan="6" class="p-10 text-center text-slate-600">No students below 75%.</td></tr>':data.map(s=>`
+    <tr class="tr transition-colors">
+      <td class="p-4"><div class="flex items-center gap-3">${av(s.name,'red')}<p class="font-bold text-white text-sm">${s.name}</p></div></td>
+      <td class="p-4 text-slate-500 font-mono text-xs">${s.register_number||'--'}</td>
+      <td class="p-4 text-slate-400 text-xs">${s.email}</td>
+      <td class="p-4 text-center text-emerald-400 font-bold">${s.present}</td>
+      <td class="p-4 text-center text-slate-400">${s.total}</td>
+      <td class="p-4 text-center"><span class="font-black text-red-400">${s.pct}%</span></td>
+    </tr>`).join('');
+}
+
+async function loadFacultyAnalytics() {
+  try {
+    const [data, daily, compare] = await Promise.all([
+      fetchAPI('/api/analytics/subject-wise-2day').catch(e => { console.error('Sub API fail:', e); return []; }),
+      fetchAPI('/api/analytics/daily-presence').catch(e => { console.error('Daily API fail:', e); return []; }),
+      fetchAPI('/api/analytics/compare-two-days').catch(e => { console.error('Compare API fail:', e); return {today:0,yesterday:0,diff:0}; })
+    ]);
+  
+  document.getElementById('p-today').textContent = compare.today + '%';
+  document.getElementById('p-yesterday').textContent = compare.yesterday + '%';
+  document.getElementById('p-bar').style.width = compare.today + '%';
+  
+  const dEl = document.getElementById('p-delta');
+  const mInd = document.getElementById('m-indicator');
+  if (compare.diff >= 0) {
+    dEl.textContent = `+${compare.diff}% Up`; dEl.className = 'text-xs font-black text-emerald-400';
+    mInd.innerHTML = '<i class="fa-solid fa-arrow-up"></i>'; mInd.className = 'w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center';
+  } else {
+    dEl.textContent = `${compare.diff}% Down`; dEl.className = 'text-xs font-black text-rose-400';
+    mInd.innerHTML = '<i class="fa-solid fa-arrow-down"></i>'; mInd.className = 'w-8 h-8 rounded-lg bg-rose-500/10 text-rose-400 flex items-center justify-center';
+  }
+
+  if (data.length === 0) {
+    document.getElementById('subjectCards').innerHTML = '<p class="col-span-3 text-center text-slate-600 py-10">No subject data found.</p>';
+    return;
+  }
+
+  // Daily Feed Render
+  const feed = document.getElementById('dailyFeed');
+  feed.innerHTML = daily.length === 0 ? '<tr><td colspan="4" class="p-10 text-center text-slate-600">No attendance records today.</td></tr>' : daily.map(r => `
+    <tr class="tr transition-colors">
+      <td class="p-4"><div class="flex items-center gap-3">${av(r.Student?.name)}<p class="font-bold text-white text-sm">${r.Student?.name||'?'}</p></div></td>
+      <td class="p-4 text-slate-400 uppercase text-[10px] font-black">${r.Subject?.subject_name||'--'}</td>
+      <td class="p-4 text-center"><span class="${r.status==='Present'?'bp':'ba'} px-3 py-1 rounded-lg text-[10px] font-black uppercase border border-white/5">${r.status}</span></td>
+      <td class="p-4 text-right text-slate-500 font-mono text-[10px]">${new Date(r.createdAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}</td>
+    </tr>`).join('');
+
+  const sorted = [...data].sort((a,b) => b.pct - a.pct);
+  document.getElementById('topSubject').textContent = sorted[0].name;
+  
+  const ctx = document.getElementById('facultySubjectChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: data.map(s => s.code),
+      datasets: [{
+        label: 'Attendance %',
+        data: data.map(s => s.pct),
+        backgroundColor: data.map(s => s.pct < 75 ? 'rgba(239, 68, 68, 0.7)' : 'rgba(99, 102, 241, 0.7)'),
+        borderRadius: 10,
+        hoverBackgroundColor: '#818cf8',
+        maxBarThickness: 40
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: { 
+        y: { min: 0, max: 100, ticks: { color: '#64748b', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.03)', borderDash: [5,5] } }, 
+        x: { ticks: { color: '#64748b', font: { size: 10, weight: 'bold' } }, grid: { display: false } } 
+      }
+    }
+  });
+
+  document.getElementById('subjectCards').innerHTML = data.map(s => `
+    <div class="card p-6 h-full border border-white/5 hover:border-indigo-500/30 transition-all group relative overflow-hidden">
+      <div class="absolute -right-5 -bottom-5 w-20 h-20 bg-indigo-500/5 rounded-full blur-2xl group-hover:bg-indigo-500/10 transition-colors"></div>
+      <div class="flex justify-between items-start mb-6">
+        <div><p class="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] mb-1">${s.code}</p><h4 class="font-black text-white text-sm group-hover:text-indigo-400 transition-colors uppercase leading-tight">${s.name}</h4></div>
+        <div class="text-right bg-white/5 px-2 py-1 rounded-lg border border-white/5"><p class="text-xs font-black ${s.pct < 75 ? 'text-red-400' : 'text-emerald-400'}">${s.pct}%</p></div>
+      </div>
+      <div class="space-y-3">
+        <div class="h-1.5 w-full bg-slate-800 rounded-full overflow-hidden"><div class="h-full ${s.pct < 75 ? 'bg-gradient-to-r from-red-500 to-rose-400' : 'bg-gradient-to-r from-teal-500 to-emerald-400'}" style="width: ${s.pct}%"></div></div>
+        <div class="flex justify-between items-center text-[9px] font-black uppercase tracking-tighter">
+          <span class="text-slate-500"><i class="fa-solid fa-layer-group mr-1 text-slate-600"></i> ${s.total} Sessions Tracked</span>
+          <span class="${s.pct < 75 ? 'text-red-400/60' : 'text-teal-400/60'}">${s.pct < 75 ? 'Critical' : 'Healthy'}</span>
+        </div>
+      </div>
+    </div>
+  `).join('');
+  } catch (err) {
+    console.error('CRITICAL: Faculty Analytics failure:', err);
+  }
+}
+
+loadDashboard();
+</script>
+</body>
+</html>
